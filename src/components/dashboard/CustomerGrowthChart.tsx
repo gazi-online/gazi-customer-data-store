@@ -12,6 +12,8 @@ import {
 import { useState, useMemo } from "react";
 import { Info, UserPlus, ShieldCheck, Activity } from "lucide-react";
 import type { CustomerGrowthPoint } from "@/app/(dashboard)/dashboard/actions";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { tokens } from "@/lib/design-tokens";
 
 const PERIODS = [
   { label: "7D", value: "7d", days: 7 },
@@ -94,36 +96,36 @@ export function CustomerGrowthChart({
 
   return (
     <section
-      className="bg-white rounded-[16px] sm:rounded-[18px] border border-slate-200 p-4 sm:p-6 shadow-[0_4px_18px_rgba(15,23,42,0.04)]"
+      className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-4 sm:p-6 shadow-[0_4px_18px_rgba(15,23,42,0.04)]"
       aria-label="Customer Growth & Verification Trend"
     >
       {/* Chart Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-5 gap-3 sm:gap-4 border-b border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-5 gap-3 sm:gap-4 border-b border-slate-100 dark:border-zinc-800">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+            <h2 className={tokens.typography.sectionTitle}>
               Customer Growth Trend
             </h2>
             {stats.totalInPeriod === 0 && !loading && !hasNoPoints && (
-              <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+              <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded-full">
                 No customer growth data for this period
               </span>
             )}
             <span
               title="Customer registration and onboarding volume over selected time period"
-              className="text-slate-400 hover:text-slate-600 transition-colors"
+              className="text-slate-400 dark:text-zinc-500 hover:text-slate-600 dark:hover:text-zinc-300 transition-colors"
             >
-              <Info className="h-4 w-4" />
+              <Info className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
             Customer registration and verification volume over time
           </p>
         </div>
 
         {/* Timeframe Selector */}
         <div
-          className="flex items-center bg-slate-100/80 p-1 rounded-xl border border-slate-200/70 self-start sm:self-auto overflow-x-auto"
+          className="flex items-center bg-slate-100/80 dark:bg-zinc-800 p-1 rounded-xl border border-slate-200/70 dark:border-zinc-700 self-start sm:self-auto overflow-x-auto"
           role="group"
           aria-label="Timeframe selector"
         >
@@ -131,10 +133,10 @@ export function CustomerGrowthChart({
             <button
               key={p.value}
               onClick={() => handlePeriod(p.value)}
-              className={`px-3 py-1.5 min-h-[36px] sm:min-h-0 rounded-lg text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-violet-500 ${
+              className={`px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-violet-500 ${
                 period === p.value
                   ? "bg-violet-600 text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
               aria-pressed={period === p.value}
             >
@@ -157,11 +159,12 @@ export function CustomerGrowthChart({
               <div className="h-8 w-8 rounded-full border-2 border-violet-600 border-t-transparent animate-spin" />
             </div>
           ) : hasNoPoints ? (
-            <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-2">
-              <Activity className="h-9 w-9 opacity-40 text-violet-500" />
-              <p className="text-sm font-semibold text-slate-700">No customer growth data for this period</p>
-              <p className="text-xs text-slate-400">Add customers to view trend visualization</p>
-            </div>
+            <EmptyState
+              icon={Activity}
+              title="No customer growth data"
+              description="Add customers to view trend visualization for this period."
+              className="h-full p-4"
+            />
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: -22 }}>
