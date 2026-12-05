@@ -3,11 +3,18 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Loader2, ArrowLeft, Languages } from "lucide-react";
+import { notify as toast } from "@/lib/toast";
+import { Loader2, Languages } from "lucide-react";
 import { Customer, CustomerFormData } from "@/types/customer";
+import { customerSchema, parseDataUrlToBlob } from "./customer/customerSchema";
+import { ValidFieldTick } from "./customer/ValidFieldTick";
+import { CustomerFormHeader } from "./customer/CustomerFormHeader";
+import { CustomerBanners } from "./customer/CustomerBanners";
+import { IdentityTaxSection } from "./customer/IdentityTaxSection";
+import { ContactSection } from "./customer/ContactSection";
+import { AddressSection } from "./customer/AddressSection";
+import { SystemStatusSection } from "./customer/SystemStatusSection";
 import { getProfilePhotoSignedUrl } from "@/app/(dashboard)/customers/ai-actions";
 import { createClient } from "@/lib/supabase/client";
 import { v4 as uuidv4 } from "uuid";
@@ -38,221 +45,8 @@ import {
   DEFAULT_PHONE_PREFIX,
 } from "./customerFormUpdatePolicy";
 
-// ---------------------------------------------------------------------------
-// CUSTOMER VALIDATION SCHEMA
-// Field-level rules with operator-friendly error messages.
-// Required fields: first_name, last_name, phone, address, status
-// Optional fields are only validated when a value is actually provided.
-// ---------------------------------------------------------------------------
-
-/** Canonical phone rule: +<code>-<digits>  e.g. +91-9876543210 */
-const PHONE_REGEX = /^\+[1-9]\d{0,3}-[0-9]{4,15}$/;
-
-/** Canonical PAN rule: 5 letters, 4 digits, 1 letter — e.g. ABCDE1234F */
-const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-
-/** EPIC / Voter ID — allow 3-4 letters + 6-7 digits (modern format) or any non-empty trimmed value per existing app acceptance */
-const EPIC_REGEX = /^[A-Z]{3,4}[0-9]{6,7}$/;
-
-/** GST — 15-char Indian GST format */
-const GST_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-
-/** Today's ISO date string for DOB future-date check */
-function todayISO(): string {
-  return new Date().toISOString().split('T')[0];
-}
-
-const customerSchema = z.object({
-  // ── Optional utility field ──────────────────────────────────────────────
-  customer_code: z.string().optional().or(z.literal("")),
-
-  // ── Required name fields ────────────────────────────────────────────────
-  first_name: z
-    .string()
-    .transform(v => v.trim())
-    .pipe(z.string().min(1, "First name is required")),
-
-  middle_name: z.string().optional().or(z.literal("")),
-
-  last_name: z
-    .string()
-    .transform(v => v.trim())
-    .pipe(z.string().min(1, "Last name is required")),
-
-  // ── Required contact ────────────────────────────────────────────────────
-  phone: z
-    .string()
-    .transform(v => v.trim())
-    .pipe(
-      z
-        .string()
-        .min(1, "Phone number is required")
-        .regex(PHONE_REGEX, "Use country code and number, e.g. +91-9876543210")
-    ),
-
-  // ── Optional contact ────────────────────────────────────────────────────
-  whatsapp: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .transform(v => (v ? v.trim() : v))
-    .refine(
-      v => !v || v === "" || PHONE_REGEX.test(v),
-      { message: "Use country code and number, e.g. +91-9876543210" }
-    ),
-
-  email: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .refine(
-      v => !v || v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
-      { message: "Enter a valid email address" }
-    ),
-
-  // ── Date of birth ────────────────────────────────────────────────────────
-  date_of_birth: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .refine(
-      v => {
-        if (!v || v === "") return true;
-        // Must be a valid calendar date and not in the future
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
-        const d = new Date(v);
-        if (isNaN(d.getTime())) return false;
-        return v <= todayISO();
-      },
-      { message: "Date of birth must be a valid past date" }
-    ),
-
-  gender: z.enum(["male", "female", "other", ""]).optional(),
-
-  // ── Optional relationship fields ─────────────────────────────────────────
-  father_name: z.string().optional().or(z.literal("")),
-  father_first_middle_name: z.string().optional().or(z.literal("")),
-  father_surname: z.string().optional().or(z.literal("")),
-  mother_name: z.string().optional().or(z.literal("")),
-  mother_first_middle_name: z.string().optional().or(z.literal("")),
-  mother_surname: z.string().optional().or(z.literal("")),
-  marital_status: z.string().optional().or(z.literal("")),
-  spouse_name: z.string().optional().or(z.literal("")),
-  spouse_first_middle_name: z.string().optional().or(z.literal("")),
-  spouse_surname: z.string().optional().or(z.literal("")),
-
-  // ── Identity / Tax IDs (all optional; validated when non-empty) ──────────
-  aadhaar_number: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .refine(
-      v => {
-        if (!v || v === "") return true;
-        const digits = v.replace(/[\s-]/g, "");
-        return /^[0-9]{12}$/.test(digits);
-      },
-      { message: "Aadhaar number must contain 12 digits" }
-    ),
-
-  pan_number: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .transform(v => (v ? v.trim().toUpperCase() : v))
-    .refine(
-      v => !v || v === "" || PAN_REGEX.test(v),
-      { message: "Enter a valid PAN, e.g. ABCDE1234F" }
-    ),
-
-  gst_number: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .transform(v => (v ? v.trim().toUpperCase() : v))
-    .refine(
-      v => !v || v === "" || GST_REGEX.test(v),
-      { message: "Enter a valid 15-character GST number, e.g. 22AAAAA0000A1Z5" }
-    ),
-
-  voter_id_number: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .transform(v => (v ? v.trim().toUpperCase() : v))
-    .refine(
-      v => !v || v === "" || EPIC_REGEX.test(v),
-      { message: "Enter a valid Voter ID / EPIC number, e.g. ABC1234567" }
-    ),
-
-  // ── Required address ─────────────────────────────────────────────────────
-  address: z
-    .string()
-    .transform(v => v.trim())
-    .pipe(z.string().min(1, "Address is required")),
-
-  city: z.string().optional().or(z.literal("")),
-  district: z.string().optional().or(z.literal("")),
-  state: z.string().optional().or(z.literal("")),
-
-  // ── PIN code ─────────────────────────────────────────────────────────────
-  pincode: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .refine(
-      v => {
-        if (!v || v === "") return true;
-        const digits = v.replace(/\D/g, "");
-        return digits.length === 6;
-      },
-      { message: "PIN code must contain 6 digits" }
-    ),
-
-  post_office: z.string().optional().or(z.literal("")),
-  country: z.string().optional().or(z.literal("")),
-  photo_url: z.string().optional(),
-  photo_source: z.string().optional(),
-
-  // ── Native language name — unrestricted (supports all scripts) ───────────
-  original_language_name: z.string().optional().or(z.literal("")),
-
-  // ── Electoral Details ────────────────────────────────────────────────────
-  assembly_constituency: z.string().optional().or(z.literal("")).transform(v => (v ? v.trim() : "")),
-  assembly_constituency_number: z.string().optional().or(z.literal("")).transform(v => (v ? v.trim() : "")),
-  electoral_part_number: z.string().optional().or(z.literal("")).transform(v => (v ? v.trim() : "")),
-  electoral_serial_number: z.string().optional().or(z.literal("")).transform(v => (v ? v.trim() : "")),
-  parliamentary_constituency: z.string().optional().or(z.literal("")).transform(v => (v ? v.trim() : "")),
-  parliamentary_constituency_number: z.string().optional().or(z.literal("")).transform(v => (v ? v.trim() : "")),
-  electoral_verification_status: z.enum(["unverified", "customer_confirmed", "officially_verified"]).default("unverified"),
-  electoral_verified_at: z.string().nullable().optional(),
-
-  // ── System ───────────────────────────────────────────────────────────────
-  status: z.enum(["active", "inactive", "lead"]),
-});
-
 interface CustomerFormProps {
   initialData?: Customer;
-}
-
-function parseDataUrlToBlob(dataUrl: string): { blob: Blob; ext: string } | null {
-  try {
-    const parts = dataUrl.split(',');
-    if (parts.length < 2) return null;
-    const mimeMatch = parts[0].match(/:(.*?);/);
-    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-    const bstr = atob(parts[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
-    }
-    const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-    return { blob: new Blob([u8arr], { type: mime }), ext };
-  } catch (err) {
-    console.error("[parseDataUrlToBlob] Error:", err);
-    return null;
-  }
 }
 
 export function CustomerForm({ initialData }: CustomerFormProps) {
@@ -352,33 +146,6 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
   //   show   – boolean: render the tick?
   //   inTextarea – position tick inside a textarea (offset from top)
   // ---------------------------------------------------------------------------
-  const ValidFieldTick = ({ show, inTextarea = false }: { show: boolean; inTextarea?: boolean }) => {
-    if (!show) return null;
-    return (
-      <span
-        aria-hidden="true"
-        title="Valid field"
-        className={`pointer-events-none absolute right-2.5 ${
-          inTextarea ? 'top-3' : 'top-1/2 -translate-y-1/2'
-        } flex items-center text-emerald-500 dark:text-emerald-400`}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-4 w-4"
-          aria-hidden="true"
-        >
-          <path d="M20 6 9 17l-5-5" />
-        </svg>
-      </span>
-    );
-  };
-
   /**
    * Called when handleSubmit finds validation errors.
    * Scrolls to + focuses the first invalid field and shows ONE toast.
@@ -1248,53 +1015,17 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
 
   return (
     <div className="max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-150 space-y-6 pb-20 sm:pb-12">
-      {/* Header and Step Context */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <button 
-            type="button"
-            onClick={() => {
-              if (workflowMode === 'review') {
-                resetCustomerIntakeSession();
-              } else {
-                router.back();
-              }
-            }} 
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shrink-0"
-            title={workflowMode === 'review' ? "Start New Customer" : "Go back"}
-            aria-label={workflowMode === 'review' ? "Start New Customer" : "Go back"}
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              {isEditing
-                ? "Edit Customer"
-                : workflowMode === 'review'
-                  ? "Check Customer Details"
-                  : "Add New Customer"}
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {isEditing
-                ? "Update customer details."
-                : workflowMode === 'review'
-                  ? "Review and correct the details, then save the customer."
-                  : workflowMode === 'smart_import'
-                    ? "Upload documents or enter customer details manually."
-                    : "Fill in the customer's details."}
-            </p>
-          </div>
-        </div>
-
-        {/* Stage indicator — shown during review */}
-        {!isEditing && workflowMode === 'review' && (
-          <div className="flex items-center self-start sm:self-auto">
-            <span className="px-3.5 py-1.5 text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-lg">
-              ✓ Check Details
-            </span>
-          </div>
-        )}
-      </div>
+      <CustomerFormHeader
+        isEditing={isEditing}
+        workflowMode={workflowMode}
+        onBack={() => {
+          if (workflowMode === "review") {
+            resetCustomerIntakeSession();
+          } else {
+            router.back();
+          }
+        }}
+      />
 
       {/* Smart Import Upload Stage */}
       {!isEditing && workflowMode === 'smart_import' && (
@@ -1310,111 +1041,36 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
         />
       )}
 
-      {/* Review Banner: Source Documents context & Change Documents action */}
-      {workflowMode === 'review' && (
-        <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs animate-in fade-in slide-in-from-top-2">
-          <div className="space-y-1.5">
-            <div className="flex items-center space-x-2">
-              <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
-              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                Extracted from documents — Review and edit fields
-              </p>
-            </div>
-            {importMeta?.sourceDocuments && importMeta.sourceDocuments.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium mr-1">Source documents:</span>
-                {importMeta.sourceDocuments.map((doc, idx) => (
-                  <span 
-                    key={idx} 
-                    className="inline-flex items-center text-[11px] font-medium bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-2.5 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 shadow-2xs"
-                  >
-                    {doc.name} {doc.side !== 'Single' && `(${doc.side})`}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <button
-              type="button"
-              id="change-documents-btn"
-              onClick={() => {
-                isChangeDocumentsRef.current = true;
-                setWorkflowMode('smart_import');
-              }}
-              className="text-xs font-semibold text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-blue-100 px-3.5 py-1.5 rounded-lg border border-blue-200 dark:border-blue-800 bg-white dark:bg-zinc-800 hover:bg-blue-50/50 dark:hover:bg-zinc-700/50 transition-colors shadow-2xs cursor-pointer"
-            >
-              Change Documents
-            </button>
-            <button
-              type="button"
-              id="start-new-customer-btn"
-              onClick={resetCustomerIntakeSession}
-              className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 px-3.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors shadow-2xs cursor-pointer"
-            >
-              New Customer
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Name suggestion banner if available & unapplied */}
-      {importMeta?.nameSuggestion && !getValues("first_name") && (
-        <div className="bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 rounded-xl p-3.5 flex items-center justify-between text-xs">
-          <div className="text-indigo-900 dark:text-indigo-200">
-            Suggested Name Components: <span className="font-semibold">{importMeta.nameSuggestion.first_name} {importMeta.nameSuggestion.last_name}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (importMeta.nameSuggestion) {
-                setValue("first_name", importMeta.nameSuggestion.first_name, { shouldValidate: true, shouldDirty: true });
-                setValue("middle_name", importMeta.nameSuggestion.middle_name, { shouldValidate: true, shouldDirty: true });
-                setValue("last_name", importMeta.nameSuggestion.last_name, { shouldValidate: true, shouldDirty: true });
-                toast.success("Suggested name parts applied.");
-              }
-            }}
-            className="text-indigo-700 dark:text-indigo-300 font-bold hover:underline"
-          >
-            Apply Suggested Name
-          </button>
-        </div>
-      )}
-
-      {/* Task 7: AI Data Review Banner */}
-      {aiDataApplied && workflowMode !== 'review' && (
-        <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl p-4 flex items-center justify-between shadow-sm animate-in fade-in slide-in-from-top-2">
-          <div className="flex items-center space-x-3">
-            <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <div>
-              <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">AI Data Applied</p>
-              <p className="text-xs text-emerald-700 dark:text-emerald-300">Form fields have been populated from AI extraction. Please review before saving.</p>
-            </div>
-          </div>
-          <button 
-            type="button" 
-            onClick={() => setAiDataApplied(false)}
-            className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Task 9: Duplicate Warnings Banner */}
-      {duplicateWarnings.length > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4 space-y-2 shadow-sm animate-in fade-in slide-in-from-top-2">
-          <div className="flex items-center space-x-2 text-amber-800 dark:text-amber-200 font-semibold text-sm">
-            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>Duplicate Warnings Found</span>
-          </div>
-          <ul className="list-disc list-inside text-xs text-amber-700 dark:text-amber-300 space-y-1">
-            {duplicateWarnings.map((warning, idx) => (
-              <li key={idx}>{warning}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <CustomerBanners
+        workflowMode={workflowMode}
+        importMeta={importMeta}
+        aiDataApplied={aiDataApplied}
+        duplicateWarnings={duplicateWarnings}
+        hasFirstName={!!getValues("first_name")}
+        onChangeDocuments={() => {
+          isChangeDocumentsRef.current = true;
+          setWorkflowMode("smart_import");
+        }}
+        onResetSession={resetCustomerIntakeSession}
+        onApplySuggestedName={() => {
+          if (importMeta?.nameSuggestion) {
+            setValue("first_name", importMeta.nameSuggestion.first_name, {
+              shouldValidate: true,
+              shouldDirty: true,
+            });
+            setValue("middle_name", importMeta.nameSuggestion.middle_name, {
+              shouldValidate: true,
+              shouldDirty: true,
+            });
+            setValue("last_name", importMeta.nameSuggestion.last_name, {
+              shouldValidate: true,
+              shouldDirty: true,
+            });
+            toast.success("Suggested name parts applied.");
+          }
+        }}
+        onDismissAiBanner={() => setAiDataApplied(false)}
+      />
 
       {/* The Canonical Form: Rendered when in 'manual' or 'review' or editing */}
       {(isEditing || workflowMode === 'manual' || workflowMode === 'review') && (
@@ -1603,22 +1259,20 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
 
               {/* Hybrid Bengali Suggestions Picker */}
               {!suggestionsDismissed && bengaliSuggestions.length > 0 && !getValues("original_language_name") && (
-                <div className="mt-2 p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 animate-in fade-in slide-in-from-top-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-semibold text-violet-900 dark:text-violet-200 flex items-center gap-1.5">
-                      <Languages className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                      বাংলা নাম বেছে নিন
-                    </p>
-                  </div>
+                <fieldset className="mt-2 p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 animate-in fade-in slide-in-from-top-1">
+                  <legend className="text-xs font-semibold text-violet-900 dark:text-violet-200 flex items-center gap-1.5 px-1">
+                    <Languages className="h-4 w-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                    বাংলা নাম বেছে নিন
+                  </legend>
 
-                  <div className="space-y-1.5 mb-3">
+                  <div className="space-y-1.5 mb-3 mt-1.5">
                     {bengaliSuggestions.map((sug, idx) => (
                       <label
                         key={idx}
-                        className={`flex items-center gap-3 p-2.5 rounded-lg border cursor-pointer transition-all ${
+                        className={`flex items-center gap-3 min-h-[44px] p-2.5 rounded-lg border cursor-pointer transition-all ${
                           selectedSuggestion === sug
                             ? 'border-violet-500 bg-white dark:bg-zinc-800 shadow-2xs ring-1 ring-violet-500'
-                            : 'border-zinc-200/80 dark:border-zinc-700/80 bg-white/60 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-800'
+                            : 'border-slate-200/80 dark:border-zinc-700/80 bg-white/60 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-800'
                         }`}
                       >
                         <input
@@ -1628,7 +1282,7 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
                           onChange={() => setSelectedSuggestion(sug)}
                           className="text-violet-600 focus:ring-violet-500 shrink-0 h-4 w-4"
                         />
-                        <span className="text-base font-semibold text-zinc-900 dark:text-zinc-100 font-mono">
+                        <span className="text-base font-semibold text-slate-900 dark:text-zinc-100 font-mono">
                           {sug}
                         </span>
                       </label>
@@ -1646,7 +1300,7 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
                         if (fieldOriginsRef.current) fieldOriginsRef.current.original_language_name = 'user';
                         setSuggestionsDismissed(true);
                       }}
-                      className="px-3.5 py-2 rounded-lg text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
                     >
                       Use selected name
                     </button>
@@ -1654,12 +1308,12 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
                       type="button"
                       id="dismiss-native-name-suggestions"
                       onClick={() => setSuggestionsDismissed(true)}
-                      className="px-3.5 py-2 rounded-lg text-xs font-medium bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
                     >
                       নিজে লিখুন
                     </button>
                   </div>
-                </div>
+                </fieldset>
               )}
 
               {/* Gentle notice if suggestions unavailable */}
@@ -1835,297 +1489,36 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
           </div>
         </div>
 
-        {/* Identity & Tax Details (India) */}
-        <div>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4 border-b border-zinc-100 dark:border-zinc-800 pb-2">Identity & Tax Details</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="space-y-2">
-              <label htmlFor="aadhaar_number" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Aadhaar Number</label>
-              <div className="relative">
-                <input
-                  id="aadhaar_number"
-                  {...register("aadhaar_number")}
-                  inputMode="numeric"
-                  aria-invalid={!!errors.aadhaar_number}
-                  aria-describedby={errors.aadhaar_number ? "aadhaar-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow font-mono ${
-                    errors.aadhaar_number
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. 1234 5678 9012"
-                />
-                <ValidFieldTick show={!!touchedFields.aadhaar_number && !errors.aadhaar_number && !!getValues("aadhaar_number")?.trim()} />
-              </div>
-              {errors.aadhaar_number && <p id="aadhaar-error" className="text-sm text-red-500">{errors.aadhaar_number.message}</p>}
-            </div>
+        <IdentityTaxSection
+          register={register}
+          errors={errors}
+          touchedFields={touchedFields}
+          getValues={getValues}
+        />
 
-            <div className="space-y-2">
-              <label htmlFor="pan_number" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">PAN Number</label>
-              <div className="relative">
-                <input
-                  id="pan_number"
-                  {...register("pan_number")}
-                  aria-invalid={!!errors.pan_number}
-                  aria-describedby={errors.pan_number ? "pan-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow uppercase font-mono ${
-                    errors.pan_number
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. ABCDE1234F"
-                />
-                <ValidFieldTick show={!!touchedFields.pan_number && !errors.pan_number && !!getValues("pan_number")?.trim()} />
-              </div>
-              {errors.pan_number && <p id="pan-error" className="text-sm text-red-500">{errors.pan_number.message}</p>}
-            </div>
+        <ContactSection
+          register={register}
+          errors={errors}
+          touchedFields={touchedFields}
+          getValues={getValues}
+        />
 
-            <div className="space-y-2">
-              <label htmlFor="gst_number" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">GST Number</label>
-              <div className="relative">
-                <input
-                  id="gst_number"
-                  {...register("gst_number")}
-                  aria-invalid={!!errors.gst_number}
-                  aria-describedby={errors.gst_number ? "gst-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow uppercase font-mono ${
-                    errors.gst_number
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. 22AAAAA0000A1Z5"
-                />
-                <ValidFieldTick show={!!touchedFields.gst_number && !errors.gst_number && !!getValues("gst_number")?.trim()} />
-              </div>
-              {errors.gst_number && <p id="gst-error" className="text-sm text-red-500">{errors.gst_number.message}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <label htmlFor="voter_id_number" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Voter ID / EPIC Number</label>
-              <div className="relative">
-                <input
-                  id="voter_id_number"
-                  {...register("voter_id_number")}
-                  aria-invalid={!!errors.voter_id_number}
-                  aria-describedby={errors.voter_id_number ? "voter-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow uppercase font-mono ${
-                    errors.voter_id_number
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. ABC1234567"
-                />
-                <ValidFieldTick show={!!touchedFields.voter_id_number && !errors.voter_id_number && !!getValues("voter_id_number")?.trim()} />
-              </div>
-              {errors.voter_id_number && <p id="voter-error" className="text-sm text-red-500">{errors.voter_id_number.message}</p>}
-            </div>
-          </div>
-        </div>
-
-        {/* Contact Details */}
-        <div>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4 border-b border-zinc-100 dark:border-zinc-800 pb-2">Contact Details</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2">
-              <label htmlFor="phone" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Phone Number <span className="text-red-500" aria-hidden="true">*</span></label>
-              <div className="relative">
-                <input
-                  id="phone"
-                  {...register("phone")}
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  aria-invalid={!!errors.phone}
-                  aria-describedby={errors.phone ? "phone-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow font-mono ${
-                    errors.phone
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. +91-9876543210"
-                />
-                <ValidFieldTick show={!!touchedFields.phone && !errors.phone && !!getValues("phone")?.trim() && getValues("phone")?.trim() !== DEFAULT_PHONE_PREFIX} />
-              </div>
-              {errors.phone && <p id="phone-error" className="text-sm text-red-500">{errors.phone.message}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <label htmlFor="whatsapp" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">WhatsApp</label>
-              <div className="relative">
-                <input
-                  id="whatsapp"
-                  {...register("whatsapp")}
-                  type="tel"
-                  inputMode="tel"
-                  aria-invalid={!!errors.whatsapp}
-                  aria-describedby={errors.whatsapp ? "whatsapp-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow font-mono ${
-                    errors.whatsapp
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. +91-9876543210"
-                />
-                <ValidFieldTick show={!!touchedFields.whatsapp && !errors.whatsapp && !!getValues("whatsapp")?.trim()} />
-              </div>
-              {errors.whatsapp && <p id="whatsapp-error" className="text-sm text-red-500">{errors.whatsapp.message}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Email Address</label>
-              <div className="relative">
-                <input
-                  id="email"
-                  {...register("email")}
-                  type="email"
-                  autoComplete="email"
-                  aria-invalid={!!errors.email}
-                  aria-describedby={errors.email ? "email-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow ${
-                    errors.email
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. rahul@example.com"
-                />
-                <ValidFieldTick show={!!touchedFields.email && !errors.email && !!getValues("email")?.trim()} />
-              </div>
-              {errors.email && <p id="email-error" className="text-sm text-red-500">{errors.email.message}</p>}
-            </div>
-          </div>
-        </div>
-
-        {/* Address Details */}
-        <div>
-          <div className="flex items-center justify-between mb-4 border-b border-zinc-100 dark:border-zinc-800 pb-2">
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">Location Details</h2>
-            {pinRef && (
-              <button
-                type="button"
-                onClick={handleToggleManualAddress}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
-              >
-                {isManualAddressEdit ? "Lock to PIN reference" : "Edit manually"}
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2 md:col-span-3">
-              <label htmlFor="address" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Full Address <span className="text-red-500" aria-hidden="true">*</span></label>
-              <div className="relative">
-                <textarea
-                  id="address"
-                  {...register("address")}
-                  rows={2}
-                  aria-invalid={!!errors.address}
-                  aria-describedby={errors.address ? "address-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow ${
-                    errors.address
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="House / Flat No., Road, Landmark, Village details"
-                />
-                <ValidFieldTick show={!!touchedFields.address && !errors.address && !!getValues("address")?.trim()} inTextarea />
-              </div>
-              {errors.address && <p id="address-error" className="text-sm text-red-500">{errors.address.message}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <label htmlFor="pincode" className="text-sm font-medium text-zinc-700 dark:text-zinc-300 flex items-center justify-between">
-                <span>Pincode</span>
-                {isPincodeLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />}
-              </label>
-              <div className="relative">
-                <input
-                  id="pincode"
-                  {...register("pincode")}
-                  maxLength={6}
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  aria-invalid={!!errors.pincode}
-                  aria-describedby={errors.pincode ? "pincode-error" : undefined}
-                  className={`w-full p-2.5 pr-9 border rounded-lg bg-transparent focus:ring-2 transition-shadow font-mono ${
-                    errors.pincode
-                      ? 'border-red-400 dark:border-red-500 focus:ring-red-400'
-                      : 'border-zinc-300 dark:border-zinc-700 focus:ring-blue-500'
-                  }`}
-                  placeholder="e.g. 700001"
-                />
-                <ValidFieldTick show={!!touchedFields.pincode && !errors.pincode && !!getValues("pincode")?.trim()} />
-              </div>
-              {errors.pincode && <p id="pincode-error" className="text-sm text-red-500">{errors.pincode.message}</p>}
-              {!errors.pincode && pincodeError && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{pincodeError}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">State</label>
-              <input 
-                {...register("state")} 
-                readOnly={!isManualAddressEdit && !!pinRef} 
-                className={`w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 transition-shadow ${!isManualAddressEdit && !!pinRef ? 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-400 cursor-not-allowed' : ''}`} 
-                placeholder="e.g. West Bengal" 
-              />
-              {isManualAddressEdit && pinRef && watchedState && watchedState.trim().toLowerCase() !== pinRef.state.trim().toLowerCase() && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Address differs from PIN code reference data.</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">District</label>
-              <input 
-                {...register("district")} 
-                readOnly={!isManualAddressEdit && !!pinRef} 
-                className={`w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 transition-shadow ${!isManualAddressEdit && !!pinRef ? 'bg-zinc-100 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-400 cursor-not-allowed' : ''}`} 
-                placeholder="e.g. Kolkata" 
-              />
-              {isManualAddressEdit && pinRef && watchedDistrict && watchedDistrict.trim().toLowerCase() !== pinRef.district.trim().toLowerCase() && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Address differs from PIN code reference data.</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Post Office</label>
-              {postOfficeOptions.length > 0 ? (
-                <select {...register("post_office")} className="w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 transition-shadow">
-                  <option value="">Select Post Office</option>
-                  {watchedPostOffice && !postOfficeOptions.includes(watchedPostOffice) && (
-                    <option key={watchedPostOffice} value={watchedPostOffice}>
-                      {watchedPostOffice} (Current)
-                    </option>
-                  )}
-                  {postOfficeOptions.map(po => (
-                    <option key={po} value={po}>{po}</option>
-                  ))}
-                </select>
-              ) : (
-                <input {...register("post_office")} className="w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="e.g. G.P.O." />
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">City / Locality</label>
-              {localityOptions.length > 0 ? (
-                <div>
-                  <input {...register("city")} list="locality-list" className="w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="e.g. Kolkata" />
-                  <datalist id="locality-list">
-                    {localityOptions.map(loc => (
-                      <option key={loc} value={loc} />
-                    ))}
-                  </datalist>
-                </div>
-              ) : (
-                <input {...register("city")} className="w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="e.g. Kolkata" />
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Country</label>
-              <input {...register("country")} readOnly className="w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-medium cursor-not-allowed" value="India" />
-            </div>
-          </div>
-        </div>
+        <AddressSection
+          register={register}
+          errors={errors}
+          touchedFields={touchedFields}
+          getValues={getValues}
+          pinRef={pinRef}
+          isManualAddressEdit={isManualAddressEdit}
+          isPincodeLoading={isPincodeLoading}
+          pincodeError={pincodeError}
+          watchedState={watchedState}
+          watchedDistrict={watchedDistrict}
+          watchedPostOffice={watchedPostOffice}
+          postOfficeOptions={postOfficeOptions}
+          localityOptions={localityOptions}
+          onToggleManualAddress={handleToggleManualAddress}
+        />
 
         {/* Electoral Details */}
         <div>
@@ -2603,31 +1996,14 @@ export function CustomerForm({ initialData }: CustomerFormProps) {
           </div>
         </div>
 
-        {/* System Details */}
-        <div>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4 border-b border-zinc-100 dark:border-zinc-800 pb-2">System Status</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Customer Status</label>
-              <select {...register("status")} className="w-full p-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg bg-transparent focus:ring-2 focus:ring-blue-500 transition-shadow">
-                <option value="lead">Lead</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-              {errors.status && <p className="text-sm text-red-500">{errors.status.message}</p>}
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-6 mt-6 flex justify-end space-x-3 border-t border-zinc-200 dark:border-zinc-800">
-          <button type="button" onClick={() => router.back()} className="px-5 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
-            Cancel
-          </button>
-          <button type="submit" disabled={isLoading} className="px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center shadow-sm">
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isEditing ? "Save Changes" : workflowMode === 'review' ? "Save Customer" : "Add Customer"}
-          </button>
-        </div>
+        <SystemStatusSection
+          register={register}
+          errors={errors}
+          isEditing={isEditing}
+          isLoading={isLoading}
+          workflowMode={workflowMode}
+          onCancel={() => router.back()}
+        />
       </form>
       )}
 
