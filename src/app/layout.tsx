@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {children}
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors visibleToasts={3} closeButton />
       </body>
     </html>
   );
