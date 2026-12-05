@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #F8FAFF;
@@ -9,6 +10,12 @@
   --duration-fast: 140ms;
   --duration-base: 200ms;
   --duration-enter: 260ms;
+}
+
+.dark {
+  --background: #09090B;
+  --foreground: #F4F4F5;
+  color-scheme: dark;
 }
 
 @theme inline {

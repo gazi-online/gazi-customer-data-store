@@ -27,6 +27,7 @@ import { GlobalCommandSearchModal } from "@/components/search/GlobalCommandSearc
 import { LogoutConfirmationModal } from "@/components/auth/LogoutConfirmationModal";
 import { useQueryClient } from "@tanstack/react-query";
 import { QueryProvider } from "@/providers/QueryProvider";
+import { ThemeToggle } from "@/providers/ThemeProvider";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home },
@@ -236,9 +237,9 @@ function DashboardShell({
   const pageTitle = currentNav?.name ?? "Dashboard";
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFF] print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="flex h-screen overflow-hidden bg-[#F8FAFF] dark:bg-zinc-950 print:block print:h-auto print:overflow-visible print:bg-white">
       {/* Sidebar - Desktop */}
-      <aside className="w-64 bg-white border-r border-slate-200/80 flex-col hidden md:flex shrink-0 print:hidden select-none">
+      <aside className="w-64 bg-white dark:bg-zinc-900 border-r border-slate-200/80 dark:border-zinc-800 flex-col hidden md:flex shrink-0 print:hidden select-none">
         <SidebarContent
           pathname={pathname}
           onRequestLogout={() => setLogoutModalOpen(true)}
@@ -261,7 +262,7 @@ function DashboardShell({
           />
 
           {/* Drawer panel */}
-          <aside className="relative w-[280px] sm:w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl z-10 animate-in slide-in-from-left duration-200 ease-out">
+          <aside className="relative w-[280px] sm:w-72 max-w-[85vw] bg-white dark:bg-zinc-900 h-full flex flex-col shadow-2xl z-10 animate-in slide-in-from-left duration-200 ease-out">
             <SidebarContent 
               pathname={pathname} 
               onClose={() => setMobileMenuOpen(false)} 
@@ -275,12 +276,12 @@ function DashboardShell({
       {/* Main Content Container */}
       <main className="flex-1 flex flex-col overflow-hidden w-full print:block print:overflow-visible">
         {/* Top Header */}
-        <header className="bg-white border-b border-slate-200/80 h-16 px-3.5 sm:px-6 md:px-8 flex items-center justify-between shadow-xs z-10 shrink-0 print:hidden">
+        <header className="bg-white dark:bg-zinc-900 border-b border-slate-200/80 dark:border-zinc-800 h-16 px-3.5 sm:px-6 md:px-8 flex items-center justify-between shadow-xs z-10 shrink-0 print:hidden">
           {/* Left: Mobile Menu Button & Compact Mobile Page Title / Desktop Search */}
           <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
             <button 
               type="button"
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
               aria-label="Open navigation menu"
               onClick={() => setMobileMenuOpen(true)}
             >
@@ -289,11 +290,11 @@ function DashboardShell({
             
             {/* Mobile Header Title: [ GCDS / Current Page ] */}
             <div className="md:hidden flex items-center gap-1.5 min-w-0 truncate">
-              <span className="font-bold text-xs px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 tracking-tight shrink-0 select-none">
+              <span className="font-bold text-xs px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 tracking-tight shrink-0 select-none">
                 GCDS
               </span>
-              <span className="text-slate-300 select-none">/</span>
-              <span className="font-semibold text-sm text-slate-900 truncate">
+              <span className="text-slate-300 dark:text-zinc-600 select-none">/</span>
+              <span className="font-semibold text-sm text-slate-900 dark:text-zinc-100 truncate">
                 {pageTitle}
               </span>
             </div>
@@ -311,54 +312,57 @@ function DashboardShell({
               }}
               className="w-full max-w-md relative hidden md:flex items-center cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-[12px]"
             >
-              <Search className="absolute left-3.5 h-4 w-4 text-slate-400 group-hover:text-violet-600 transition-colors pointer-events-none" />
-              <div className="w-full pl-10 pr-12 py-2 bg-slate-50/80 border border-slate-200 group-hover:border-violet-300 group-hover:bg-slate-50 rounded-[12px] text-xs md:text-sm text-slate-400 transition-all select-none">
+              <Search className="absolute left-3.5 h-4 w-4 text-slate-400 dark:text-zinc-500 group-hover:text-violet-600 transition-colors pointer-events-none" />
+              <div className="w-full pl-10 pr-12 py-2 bg-slate-50/80 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 group-hover:border-violet-300 dark:group-hover:border-violet-700 group-hover:bg-slate-50 dark:group-hover:bg-zinc-900 rounded-[12px] text-xs md:text-sm text-slate-400 dark:text-zinc-500 transition-all select-none">
                 Search customers, requests, invoices (⌘K)...
               </div>
-              <div className="absolute right-2.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-medium text-slate-400 pointer-events-none select-none">
+              <div className="absolute right-2.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-[10px] font-medium text-slate-400 dark:text-zinc-500 pointer-events-none select-none">
                 <span>⌘</span>K
               </div>
             </div>
           </div>
 
-          {/* Right Header: Mobile Search + Operations Bell + User Profile */}
-          <div className="flex items-center gap-1 sm:gap-2.5 pl-2 shrink-0">
+          {/* Right Header: Mobile Search + Theme Toggle + Operations Bell + User Profile */}
+          <div className="flex items-center gap-1 sm:gap-2 pl-2 shrink-0">
             {/* Mobile Quick Search Trigger Icon */}
             <button
               type="button"
               onClick={() => setSearchModalOpen(true)}
               aria-label="Open global search"
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-violet-700 hover:bg-violet-50 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-violet-700 dark:hover:text-violet-300 hover:bg-violet-50 dark:hover:bg-zinc-800 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
             >
               <Search className="h-5 w-5" />
             </button>
+
+            {/* Dark Mode Toggle */}
+            <ThemeToggle />
 
             {/* Operations Inbox Quick Bell */}
             <Link
               href="/operations"
               title="Operations Inbox"
               aria-label="Operations Inbox"
-              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 hover:text-violet-700 hover:bg-violet-50 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-violet-700 dark:hover:text-violet-300 hover:bg-violet-50 dark:hover:bg-zinc-800 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
             >
               <Bell className="h-5 w-5" />
-              <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
+              <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-zinc-900" />
             </Link>
 
             {/* Authenticated User Profile */}
-            <div className="flex items-center gap-2.5 pl-1.5 sm:pl-2 border-l border-slate-200">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center ring-2 ring-slate-100 shadow-xs shrink-0 select-none">
+            <div className="flex items-center gap-2.5 pl-1.5 sm:pl-2 border-l border-slate-200 dark:border-zinc-800">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center ring-2 ring-slate-100 dark:ring-zinc-800 shadow-xs shrink-0 select-none">
                 GO
               </div>
               <div className="hidden lg:flex flex-col text-left">
-                <span className="text-sm font-semibold text-slate-900 leading-tight">Gazi Online</span>
-                <span className="text-[11px] text-slate-400 font-medium leading-tight">Admin / Principal ID</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-zinc-100 leading-tight">Gazi Online</span>
+                <span className="text-[11px] text-slate-400 dark:text-zinc-400 font-medium leading-tight">Admin / Principal ID</span>
               </div>
             </div>
           </div>
         </header>
 
         {/* Page Content Scrollable Area */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 lg:p-8 bg-[#F8FAFF] print:p-0 print:overflow-visible print:bg-white relative">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 lg:p-8 bg-[#F8FAFF] dark:bg-zinc-950 print:p-0 print:overflow-visible print:bg-white relative">
           <div className="relative z-10 w-full mx-auto max-w-7xl">
             {children}
           </div>
