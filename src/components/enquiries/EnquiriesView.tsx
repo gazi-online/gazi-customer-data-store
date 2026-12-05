@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   Clock,
 } from "lucide-react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EnquiryFormModal } from "./EnquiryFormModal";
@@ -146,15 +146,15 @@ export function EnquiriesView({
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-          <div className="text-xs font-semibold text-slate-500">Total Enquiries</div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+          <div className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Enquiries</div>
+          <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
             {stats.total}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-          <div className="text-xs font-semibold text-blue-600">Open / Active</div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+          <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">Open / Active</div>
+          <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
             {stats.open}
           </div>
         </div>
@@ -165,35 +165,35 @@ export function EnquiriesView({
             setFollowupsDueOnly(next);
             refreshList({ nextDueOnly: next });
           }}
-          className={`text-left border rounded-2xl p-4 shadow-2xs transition-colors ${
+          className={`text-left border rounded-2xl p-4 shadow-2xs transition-colors min-h-[44px] ${
             followupsDueOnly
-              ? "bg-amber-50 border-amber-300"
-              : "bg-white border-slate-200 hover:bg-amber-50/40"
+              ? "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700"
+              : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 hover:bg-amber-50/40 dark:hover:bg-amber-950/20"
           }`}
         >
-          <div className="text-xs font-semibold text-amber-700 flex items-center gap-1.5">
-            <CalendarClock className="h-3.5 w-3.5" />
+          <div className="text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+            <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
             Follow-ups Due
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+          <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
             {stats.followUpDue}
           </div>
         </button>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-          <div className="text-xs font-semibold text-emerald-600 flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5" />
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+          <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             Converted
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+          <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-1 tabular-nums">
             {stats.converted}
           </div>
         </div>
       </div>
 
       {/* Main Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+      <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
         {/* Filter Toolbar */}
-        <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-4 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -201,16 +201,17 @@ export function EnquiriesView({
             }}
             className="relative w-full md:max-w-sm"
           >
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-zinc-500" aria-hidden="true" />
             <input
               type="text"
               value={search}
+              aria-label="Search enquiries"
               onChange={(e) => {
                 setSearch(e.target.value);
                 refreshList({ nextSearch: e.target.value });
               }}
               placeholder="Search name, phone, subject, ENQ#..."
-              className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
             />
           </form>
 
@@ -233,10 +234,10 @@ export function EnquiriesView({
                   setStatusFilter(key);
                   refreshList({ nextStatus: key });
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold transition-colors ${
                   statusFilter === key
                     ? "bg-violet-600 text-white"
-                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                    : "bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
                 }`}
               >
                 {label}
@@ -356,17 +357,18 @@ export function EnquiriesView({
                               onClick={() => handleQuickWhatsApp(enq)}
                               disabled={sendingId === enq.id}
                               title="Send Follow-up on WhatsApp"
-                              className="p-2 rounded-xl text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors disabled:opacity-50"
+                              aria-label={`Send WhatsApp follow-up to ${enq.customer_name}`}
+                              className="min-h-[44px] min-w-[44px] p-2 inline-flex items-center justify-center rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-800 transition-colors disabled:opacity-50"
                             >
-                              <MessageSquare className="h-4 w-4" />
+                              <MessageSquare className="h-4 w-4" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setSelectedEnquiry(enq)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 transition-colors"
+                              className="inline-flex items-center gap-1 px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900/50 border border-violet-200 dark:border-violet-800 transition-colors"
                             >
                               <span>Manage</span>
-                              <ArrowRightCircle className="h-3.5 w-3.5" />
+                              <ArrowRightCircle className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         </td>
