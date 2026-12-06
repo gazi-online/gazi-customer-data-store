@@ -27,19 +27,19 @@ export function RouteLoadingSkeleton({
       {/* Page header skeleton */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="h-7 w-48 bg-slate-200 rounded-xl" />
-          <div className="h-4 w-72 bg-slate-100 rounded-lg" />
+          <div className="h-7 w-48 bg-slate-200 dark:bg-zinc-800 rounded-xl" />
+          <div className="h-4 w-72 bg-slate-100 dark:bg-zinc-800/60 rounded-lg" />
         </div>
         {hasAction && (
-          <div className="h-10 w-32 bg-slate-200 rounded-xl shrink-0" />
+          <div className="h-10 w-32 bg-slate-200 dark:bg-zinc-800 rounded-xl shrink-0" />
         )}
       </div>
 
       {/* Content surface */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden">
+      <div className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl overflow-hidden">
         {/* Surface header row */}
-        <div className="px-5 py-4 border-b border-slate-100">
-          <div className="h-4 w-36 bg-slate-200 rounded" />
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-zinc-800">
+          <div className="h-4 w-36 bg-slate-200 dark:bg-zinc-800 rounded" />
         </div>
 
         {/* Content rows */}
@@ -47,7 +47,7 @@ export function RouteLoadingSkeleton({
           {Array.from({ length: rowCount }).map((_, i) => (
             <div
               key={i}
-              className="h-11 w-full bg-slate-50 rounded-xl"
+              className="h-11 w-full bg-slate-50 dark:bg-zinc-800/40 rounded-xl"
             />
           ))}
         </div>

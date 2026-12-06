@@ -25,7 +25,7 @@ import {
   ShieldAlert,
   ArrowRight,
 } from "lucide-react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import { CustomerServiceStatus } from "@/types/service";
 
 interface RequestDrawerProps {
@@ -442,7 +442,7 @@ export function RequestDrawer({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-slate-400 italic">Not set</span>
+                        <span className="text-slate-400 dark:text-zinc-500 italic">Not set</span>
                       )}
                     </div>
                   </div>
@@ -619,10 +619,10 @@ export function RequestDrawer({
                                   <span className="font-medium text-slate-700 dark:text-zinc-300">
                                     {getServiceRequestStatusLabel(item.fromStatus as CustomerServiceStatus)}
                                   </span>
-                                  <ArrowRight className="h-3 w-3 text-slate-400" />
+                                  <ArrowRight className="h-3 w-3 text-slate-400 dark:text-zinc-500" />
                                 </>
                               ) : (
-                                <span className="text-slate-400">Created as</span>
+                                <span className="text-slate-400 dark:text-zinc-500">Created as</span>
                               )}
                               <span className="font-bold text-slate-900 dark:text-zinc-100">
                                 {getServiceRequestStatusLabel(item.toStatus as CustomerServiceStatus)}
@@ -679,7 +679,7 @@ export function RequestDrawer({
                       </span>
 
                       {data.invoices.length === 0 ? (
-                        <p className="text-slate-400 italic text-[11px]">
+                        <p className="text-slate-400 dark:text-zinc-500 italic text-[11px]">
                           No invoice generated for this service request yet.
                         </p>
                       ) : (
@@ -697,7 +697,7 @@ export function RequestDrawer({
                                   <span>{inv.invoiceNumber}</span>
                                   <ExternalLink className="h-3 w-3" />
                                 </Link>
-                                <span className="text-[10px] text-slate-400">
+                                <span className="text-[10px] text-slate-400 dark:text-zinc-500">
                                   {formatDate(inv.invoiceDate)} • Total: {formatCurrency(inv.totalAmount)}
                                 </span>
                               </div>

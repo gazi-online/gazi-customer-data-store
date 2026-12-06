@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { 
   CreditCard, 
@@ -14,9 +13,10 @@ import {
 } from "lucide-react";
 import { RecordPaymentModal } from "./RecordPaymentModal";
 import { voidPayment, refundPayment, getPaymentFormOptions, PaymentListItem, PaymentFormCustomerOption, PaymentFormInvoiceOption } from "@/app/(dashboard)/payments/actions";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Modal } from "@/components/ui/Modal";
 
 interface PaymentsViewProps {
   payments: PaymentListItem[];
@@ -160,8 +160,9 @@ export function PaymentsView({
             <Filter className="h-4 w-4 text-zinc-400 shrink-0" />
             <select
               name="status"
+              aria-label="Filter by payment status"
               defaultValue={initialStatus}
-              className="px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-zinc-900 dark:text-zinc-100"
+              className="px-3 py-2 min-h-[44px] bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-zinc-900 dark:text-zinc-100"
             >
               <option value="all">All Statuses</option>
               <option value="recorded">Recorded</option>
@@ -171,8 +172,9 @@ export function PaymentsView({
 
             <select
               name="method"
+              aria-label="Filter by payment method"
               defaultValue={initialMethod}
-              className="px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-zinc-900 dark:text-zinc-100"
+              className="px-3 py-2 min-h-[44px] bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-zinc-900 dark:text-zinc-100"
             >
               <option value="all">All Methods</option>
               <option value="upi">UPI</option>
@@ -251,7 +253,7 @@ export function PaymentsView({
                         key={pay.id}
                         className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
                       >
-                        <td className="py-4 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        <td className="py-4 px-4 font-mono font-bold whitespace-nowrap text-emerald-600 dark:text-emerald-400">
                           #{pay.payment_number}
                         </td>
                         <td className="py-4 px-4 font-medium text-slate-900 dark:text-zinc-100">
@@ -266,10 +268,10 @@ export function PaymentsView({
                             customerName
                           )}
                         </td>
-                        <td className="py-4 px-4 text-zinc-600 dark:text-zinc-400 text-xs">
-                          {new Date(pay.payment_date).toLocaleDateString()}
+                        <td className="py-4 px-4 text-zinc-600 dark:text-zinc-400 text-xs whitespace-nowrap tabular-nums">
+                          {new Date(pay.payment_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                         </td>
-                        <td className="py-4 px-4 text-right font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                        <td className="py-4 px-4 text-right font-mono font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
                           {formatCurrency(pay.amount)}
                         </td>
                         <td className="py-4 px-4 text-center">
@@ -277,7 +279,7 @@ export function PaymentsView({
                             {pay.payment_method}
                           </span>
                         </td>
-                        <td className="py-4 px-4 font-mono text-xs text-zinc-500">
+                        <td className="py-4 px-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">
                           {pay.reference_number || "-"}
                         </td>
                         <td className="py-4 px-4 text-center">
@@ -293,10 +295,10 @@ export function PaymentsView({
                           {pay.allocations && pay.allocations.length > 0 ? (
                             <div className="space-y-1">
                               {pay.allocations.map((alloc) => (
-                                <div key={alloc.id} className="flex items-center space-x-1 font-mono">
+                                <div key={alloc.id} className="flex items-center space-x-1 font-mono whitespace-nowrap">
                                   <Link
                                     href={`/invoices/${alloc.invoice?.id}`}
-                                    className="text-blue-600 dark:text-blue-400 hover:underline font-bold"
+                                    className="text-blue-600 dark:text-blue-400 hover:underline font-bold whitespace-nowrap"
                                   >
                                     #{alloc.invoice?.invoice_number}
                                   </Link>
@@ -322,6 +324,7 @@ export function PaymentsView({
                             {isRecorded ? (
                               <>
                                 <button
+                                  type="button"
                                   onClick={() => setConfirmModal({
                                     type: 'void_payment',
                                     id: pay.id,
@@ -329,11 +332,12 @@ export function PaymentsView({
                                     description: `Are you sure you want to VOID payment #${pay.payment_number}? All associated invoice allocations will be recalculated.`,
                                   })}
                                   disabled={isActionPending}
-                                  className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/30 dark:hover:bg-red-900/50 rounded-lg text-xs font-semibold transition-colors"
+                                  className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/30 dark:hover:bg-red-900/50 dark:text-red-400 rounded-lg text-xs font-semibold transition-colors"
                                 >
                                   Void
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => setConfirmModal({
                                     type: 'refund_payment',
                                     id: pay.id,
@@ -341,7 +345,7 @@ export function PaymentsView({
                                     description: `Are you sure you want to REFUND payment #${pay.payment_number}? All associated invoice allocations will be recalculated.`,
                                   })}
                                   disabled={isActionPending}
-                                  className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-950/30 dark:hover:bg-amber-900/50 rounded-lg text-xs font-semibold transition-colors"
+                                  className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-950/30 dark:hover:bg-amber-900/50 dark:text-amber-400 rounded-lg text-xs font-semibold transition-colors"
                                 >
                                   Refund
                                 </button>
@@ -382,7 +386,7 @@ export function PaymentsView({
                             {customerName}
                           </Link>
                         ) : (
-                          <span className="text-xs font-semibold text-slate-500 truncate block mt-0.5">
+                          <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 truncate block mt-0.5">
                             {customerName}
                           </span>
                         )}
@@ -399,7 +403,7 @@ export function PaymentsView({
                     <div className="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/40 p-2.5 rounded-xl">
                       <div>
                         <span className="text-[10px] text-zinc-400 uppercase font-semibold block">Amount</span>
-                        <span className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                        <span className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
                           {formatCurrency(pay.amount)}
                         </span>
                       </div>
@@ -411,9 +415,9 @@ export function PaymentsView({
                       </div>
                     </div>
 
-                    <div className="text-xs text-zinc-500 space-y-1">
-                      <div className="flex justify-between">
-                        <span>Date: {new Date(pay.payment_date).toLocaleDateString()}</span>
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400 space-y-1">
+                      <div className="flex justify-between tabular-nums">
+                        <span>Date: {new Date(pay.payment_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
                         {pay.reference_number && (
                           <span className="font-mono">Ref: {pay.reference_number}</span>
                         )}
@@ -448,6 +452,7 @@ export function PaymentsView({
                       {isRecorded && (
                         <>
                           <button
+                            type="button"
                             onClick={() => setConfirmModal({
                               type: 'void_payment',
                               id: pay.id,
@@ -455,11 +460,12 @@ export function PaymentsView({
                               description: `Are you sure you want to VOID payment #${pay.payment_number}? All associated invoice allocations will be recalculated.`,
                             })}
                             disabled={isActionPending}
-                            className="px-3 py-2 min-h-[44px] bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/30 dark:hover:bg-red-900/50 rounded-lg text-xs font-semibold transition-colors"
+                            className="px-3 py-2 min-h-[44px] bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/30 dark:hover:bg-red-900/50 dark:text-red-400 rounded-lg text-xs font-semibold transition-colors"
                           >
                             Void
                           </button>
                           <button
+                            type="button"
                             onClick={() => setConfirmModal({
                               type: 'refund_payment',
                               id: pay.id,
@@ -467,7 +473,7 @@ export function PaymentsView({
                               description: `Are you sure you want to REFUND payment #${pay.payment_number}? All associated invoice allocations will be recalculated.`,
                             })}
                             disabled={isActionPending}
-                            className="px-3 py-2 min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-950/30 dark:hover:bg-amber-900/50 rounded-lg text-xs font-semibold transition-colors"
+                            className="px-3 py-2 min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-950/30 dark:hover:bg-amber-900/50 dark:text-amber-400 rounded-lg text-xs font-semibold transition-colors"
                           >
                             Refund
                           </button>
@@ -491,45 +497,42 @@ export function PaymentsView({
         openInvoicesList={loadedInvoiceOptions.length > 0 ? loadedInvoiceOptions : invoiceOptions}
       />
 
-      {/* Custom Confirmation Modal */}
-      {confirmModal && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center">
-                <AlertTriangle className="h-5 w-5 mr-2 text-amber-500" />
-                {confirmModal.title}
-              </h3>
-              <button
-                onClick={() => setConfirmModal(null)}
-                className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(confirmModal)}
+        onClose={() => {
+          if (!isActionPending) setConfirmModal(null);
+        }}
+        title={confirmModal?.title || ""}
+        size="sm"
+        closeOnBackdrop={false}
+        headerIcon={<AlertTriangle className="h-5 w-5 text-amber-500" />}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            {confirmModal?.description}
+          </p>
 
-            <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              {confirmModal.description}
-            </p>
-
-            <div className="flex items-center justify-end space-x-3 pt-2">
-              <button
-                onClick={() => setConfirmModal(null)}
-                className="px-4 py-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-lg text-sm font-semibold transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={executeConfirmedAction}
-                disabled={isActionPending}
-                className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold shadow-md transition-all"
-              >
-                {isActionPending ? "Processing..." : "Yes, Confirm Action"}
-              </button>
-            </div>
+          <div className="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setConfirmModal(null)}
+              disabled={isActionPending}
+              className="px-4 py-2 min-h-[44px] bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={executeConfirmedAction}
+              disabled={isActionPending}
+              className="px-5 py-2 min-h-[44px] bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold shadow-md transition-all disabled:opacity-50"
+            >
+              {isActionPending ? "Processing..." : "Yes, Confirm Action"}
+            </button>
           </div>
         </div>
-      , document.body)}
+      </Modal>
     </>
   );
 }

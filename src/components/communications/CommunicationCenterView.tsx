@@ -30,11 +30,12 @@ import {
   getShopBusinessName,
 } from "@/app/(dashboard)/communications/actions";
 import { sendWhatsAppMessageAction } from "@/app/(dashboard)/communications/whatsapp-actions";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys, DASHBOARD_MEMORY_SCOPE } from "@/lib/queryKeys";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Modal } from "@/components/ui/Modal";
 
 interface CommunicationCenterViewProps {
   initialQueue?: ContactQueueItem[];
@@ -257,8 +258,9 @@ export function CommunicationCenterView({
         iconVariant="badge"
         actions={
           <button
+            type="button"
             onClick={() => refetchQueue()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+            className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isQueueFetching ? "animate-spin" : ""}`} />
             Refresh Queue
@@ -268,117 +270,107 @@ export function CommunicationCenterView({
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total In Queue</span>
-            <Users className="h-4 w-4 text-slate-400" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Total In Queue</span>
+            <Users className="h-4 w-4 text-slate-400 dark:text-zinc-500" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2">{queue.length}</div>
-          <div className="text-xs text-slate-500 mt-1">Pending contacts</div>
+          <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 mt-2 tabular-nums">{queue.length}</div>
+          <div className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Pending contacts</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-rose-100 shadow-xs bg-rose-50/20">
+        <div className="bg-rose-50/20 dark:bg-rose-950/20 p-4 rounded-2xl border border-rose-100 dark:border-rose-900/40 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-rose-500">Overdue / Expired</span>
-            <AlertCircle className="h-4 w-4 text-rose-500" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-rose-500 dark:text-rose-400">Overdue / Expired</span>
+            <AlertCircle className="h-4 w-4 text-rose-500 dark:text-rose-400" />
           </div>
-          <div className="text-2xl font-bold text-rose-600 mt-2">{countOverdue}</div>
-          <div className="text-xs text-rose-500 mt-1">Immediate action needed</div>
+          <div className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-2 tabular-nums">{countOverdue}</div>
+          <div className="text-xs text-rose-500 dark:text-rose-400/90 mt-1">Immediate action needed</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-amber-100 shadow-xs bg-amber-50/20">
+        <div className="bg-amber-50/20 dark:bg-amber-950/20 p-4 rounded-2xl border border-amber-100 dark:border-amber-900/40 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-600">Due Today</span>
-            <Clock className="h-4 w-4 text-amber-500" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Due Today</span>
+            <Clock className="h-4 w-4 text-amber-500 dark:text-amber-400" />
           </div>
-          <div className="text-2xl font-bold text-amber-600 mt-2">{countToday}</div>
-          <div className="text-xs text-amber-600 mt-1">Follow-ups scheduled today</div>
+          <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-2 tabular-nums">{countToday}</div>
+          <div className="text-xs text-amber-600 dark:text-amber-400/90 mt-1">Follow-ups scheduled today</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-blue-100 shadow-xs bg-blue-50/20">
+        <div className="bg-blue-50/20 dark:bg-blue-950/20 p-4 rounded-2xl border border-blue-100 dark:border-blue-900/40 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">Action Required</span>
-            <CheckCircle2 className="h-4 w-4 text-blue-500" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Action Required</span>
+            <CheckCircle2 className="h-4 w-4 text-blue-500 dark:text-blue-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-600 mt-2">{countActions}</div>
-          <div className="text-xs text-blue-500 mt-1">Customer input awaited</div>
+          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-2 tabular-nums">{countActions}</div>
+          <div className="text-xs text-blue-500 dark:text-blue-400/90 mt-1">Customer input awaited</div>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
-          <button
-            onClick={() => setFilterType("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors shrink-0 ${
-              filterType === "all" ? "bg-violet-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            All Queue ({queue.length})
-          </button>
-          <button
-            onClick={() => setFilterType("followups")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors shrink-0 ${
-              filterType === "followups" ? "bg-violet-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            Follow-ups
-          </button>
-          <button
-            onClick={() => setFilterType("renewals")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors shrink-0 ${
-              filterType === "renewals" ? "bg-violet-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            Doc Renewals
-          </button>
-          <button
-            onClick={() => setFilterType("actions")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors shrink-0 ${
-              filterType === "actions" ? "bg-violet-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            Action Required
-          </button>
+          {(
+            [
+              ["all", `All Queue (${queue.length})`],
+              ["followups", "Follow-ups"],
+              ["renewals", "Doc Renewals"],
+              ["actions", "Action Required"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFilterType(key)}
+              className={`px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold transition-colors shrink-0 ${
+                filterType === key
+                  ? "bg-violet-600 text-white shadow-xs"
+                  : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" aria-hidden="true" />
           <input
             type="text"
+            aria-label="Search communication queue"
             placeholder="Search by name, phone, ref..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
+            className="w-full min-h-[44px] pl-9 pr-3 py-2 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
           />
         </div>
       </div>
 
-      {/* Queue Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      {/* Queue Table / Mobile Cards */}
+      <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs overflow-hidden">
         {isQueueLoading ? (
           <div className="p-8 space-y-4 animate-pulse">
             {Array.from({ length: 4 }).map((_, idx) => (
-              <div key={`comm-skel-${idx}`} className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 last:border-0">
+              <div key={`comm-skel-${idx}`} className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 dark:border-zinc-800 last:border-0">
                 <div className="space-y-1.5 flex-1">
-                  <div className="h-4 w-32 bg-slate-200 rounded" />
-                  <div className="h-3 w-48 bg-slate-100 rounded" />
+                  <div className="h-4 w-32 bg-slate-200 dark:bg-zinc-800 rounded" />
+                  <div className="h-3 w-48 bg-slate-100 dark:bg-zinc-800/70 rounded" />
                 </div>
-                <div className="h-7 w-20 bg-slate-100 rounded-xl" />
+                <div className="h-7 w-20 bg-slate-100 dark:bg-zinc-800 rounded-xl" />
               </div>
             ))}
           </div>
         ) : isQueueError ? (
           <div className="p-12 text-center">
             <AlertCircle className="h-10 w-10 text-rose-500 mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-slate-900">Unable to load communication queue</h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">Unable to load communication queue</h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
               Please check your connection and try again.
             </p>
             <button
               type="button"
               onClick={() => refetchQueue()}
-              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 transition-colors"
+              className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Retry</span>
@@ -387,303 +379,383 @@ export function CommunicationCenterView({
         ) : filteredQueue.length === 0 ? (
           <div className="p-12 text-center">
             <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto mb-3" />
-            <h3 className="text-base font-semibold text-slate-900">Communication Queue Clear!</h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">Communication Queue Clear!</h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
               There are no pending reminders, overdue follow-ups, or expiring documents requiring customer contact.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
-                <tr>
-                  <th className="py-3 px-4">Priority / Type</th>
-                  <th className="py-3 px-4">Customer</th>
-                  <th className="py-3 px-4">Reason / Target</th>
-                  <th className="py-3 px-4">Due Date</th>
-                  <th className="py-3 px-4 text-right">Outreach Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {filteredQueue.map((item) => {
-                  const isUrgent = item.priority === "urgent";
-                  const isHigh = item.priority === "high";
+          <>
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50/80 dark:bg-zinc-900/80 border-b border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
+                  <tr>
+                    <th className="py-3 px-4">Priority / Type</th>
+                    <th className="py-3 px-4">Customer</th>
+                    <th className="py-3 px-4">Reason / Target</th>
+                    <th className="py-3 px-4">Due Date</th>
+                    <th className="py-3 px-4 text-right">Outreach Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 text-slate-700 dark:text-zinc-300">
+                  {filteredQueue.map((item) => {
+                    const isUrgent = item.priority === "urgent";
+                    const isHigh = item.priority === "high";
 
-                  return (
-                    <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                              isUrgent
-                                ? "bg-rose-100 text-rose-700"
-                                : isHigh
-                                ? "bg-amber-100 text-amber-700"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                isUrgent
+                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                  : isHigh
+                                  ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                                  : "bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300"
+                              }`}
+                            >
+                              {item.priority}
+                            </span>
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-400 capitalize">
+                              {item.type.replace("_", " ")}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <Link
+                            href={`/customers/${item.customerId}`}
+                            className="font-semibold text-slate-900 dark:text-zinc-100 hover:text-violet-600 dark:hover:text-violet-400 transition-colors block"
                           >
-                            {item.priority}
-                          </span>
-                          <span className="text-[11px] text-slate-500 capitalize">
-                            {item.type.replace("_", " ")}
-                          </span>
-                        </div>
-                      </td>
+                            {item.customerName}
+                          </Link>
+                          <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mt-0.5 tabular-nums">
+                            <Phone className="h-3 w-3 text-slate-400 dark:text-zinc-500" />
+                            <span>{item.customerPhone || "No Phone Registered"}</span>
+                          </div>
+                        </td>
 
-                      <td className="py-3.5 px-4">
+                        <td className="py-3.5 px-4">
+                          <div className="font-medium text-slate-800 dark:text-zinc-200">{item.reason}</div>
+                          <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 flex items-center gap-2 flex-wrap">
+                            {item.requestId && (
+                              <Link
+                                href={`/requests/${item.requestId}`}
+                                className="text-violet-600 dark:text-violet-400 hover:underline inline-flex items-center gap-0.5"
+                              >
+                                Req #{item.requestNumber || item.requestId.slice(0, 8)}
+                                <ExternalLink className="h-2.5 w-2.5" />
+                              </Link>
+                            )}
+                            {item.serviceName && <span>• {item.serviceName}</span>}
+                            {item.documentName && <span>• {item.documentName}</span>}
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4 whitespace-nowrap tabular-nums">
+                          {item.dueDate ? (
+                            <div className="flex items-center gap-1.5 text-slate-700 dark:text-zinc-300">
+                              <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
+                              <span>{new Date(item.dueDate).toLocaleDateString("en-IN")}</span>
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 dark:text-zinc-500">—</span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenWhatsApp(item)}
+                              disabled={!item.customerPhone}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-semibold rounded-xl transition-colors shadow-xs ${
+                                item.customerPhone
+                                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                  : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 cursor-not-allowed"
+                              }`}
+                              title={item.customerPhone ? "Send WhatsApp Message" : "No Phone"}
+                            >
+                              <Send className="h-3 w-3" />
+                              WhatsApp
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleOpenLog(item)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold rounded-xl shadow-xs transition-colors"
+                            >
+                              Log Contact
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+              {filteredQueue.map((item) => {
+                const isUrgent = item.priority === "urgent";
+                const isHigh = item.priority === "high";
+
+                return (
+                  <div key={item.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
                         <Link
                           href={`/customers/${item.customerId}`}
-                          className="font-semibold text-slate-900 hover:text-violet-600 transition-colors block"
+                          className="font-semibold text-sm text-slate-900 dark:text-zinc-100 hover:text-violet-600 dark:hover:text-violet-400 block truncate"
                         >
                           {item.customerName}
                         </Link>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
-                          <Phone className="h-3 w-3 text-slate-400" />
+                        <div className="text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mt-0.5 tabular-nums">
+                          <Phone className="h-3 w-3 text-slate-400 dark:text-zinc-500" />
                           <span>{item.customerPhone || "No Phone Registered"}</span>
                         </div>
-                      </td>
+                      </div>
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                          isUrgent
+                            ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                            : isHigh
+                            ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                            : "bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300"
+                        }`}
+                      >
+                        {item.priority}
+                      </span>
+                    </div>
 
-                      <td className="py-3.5 px-4">
-                        <div className="font-medium text-slate-800">{item.reason}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
-                          {item.requestId && (
-                            <Link
-                              href={`/requests/${item.requestId}`}
-                              className="text-violet-600 hover:underline inline-flex items-center gap-0.5"
-                            >
-                              Req #{item.requestNumber || item.requestId.slice(0, 8)}
-                              <ExternalLink className="h-2.5 w-2.5" />
-                            </Link>
-                          )}
-                          {item.serviceName && <span>• {item.serviceName}</span>}
-                          {item.documentName && <span>• {item.documentName}</span>}
-                        </div>
-                      </td>
-
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {item.dueDate ? (
-                          <div className="flex items-center gap-1.5 text-slate-700">
-                            <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                            <span>{new Date(item.dueDate).toLocaleDateString("en-IN")}</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400">—</span>
+                    <div className="text-xs text-slate-700 dark:text-zinc-300 space-y-1">
+                      <div className="font-medium text-slate-800 dark:text-zinc-200">{item.reason}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center gap-2 flex-wrap">
+                        <span className="capitalize">{item.type.replace("_", " ")}</span>
+                        {item.dueDate && (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            • <Calendar className="h-3 w-3" /> {new Date(item.dueDate).toLocaleDateString("en-IN")}
+                          </span>
                         )}
-                      </td>
+                      </div>
+                    </div>
 
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => handleOpenWhatsApp(item)}
-                            disabled={!item.customerPhone}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors shadow-xs ${
-                              item.customerPhone
-                                ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                : "bg-slate-100 text-slate-400 cursor-not-allowed"
-                            }`}
-                            title={item.customerPhone ? "Send WhatsApp Message" : "No Phone"}
-                          >
-                            <Send className="h-3 w-3" />
-                            WhatsApp
-                          </button>
-
-                          <button
-                            onClick={() => handleOpenLog(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold rounded-xl shadow-xs transition-colors"
-                          >
-                            Log Contact
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenWhatsApp(item)}
+                        disabled={!item.customerPhone}
+                        className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl transition-colors shadow-xs ${
+                          item.customerPhone
+                            ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                            : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 cursor-not-allowed"
+                        }`}
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        WhatsApp
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenLog(item)}
+                        className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold rounded-xl shadow-xs transition-colors"
+                      >
+                        Log Contact
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
 
       {/* WHATSAPP TEMPLATE MODAL */}
-      {activeModalItem && modalMode === "whatsapp" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                  WA
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Send WhatsApp Outreach</h3>
-                  <p className="text-xs text-slate-500">To: {activeModalItem.customerName} ({activeModalItem.customerPhone})</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setActiveModalItem(null)}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                ✕
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(activeModalItem && modalMode === "whatsapp")}
+        onClose={() => setActiveModalItem(null)}
+        title="Send WhatsApp Outreach"
+        description={
+          activeModalItem
+            ? `To: ${activeModalItem.customerName} (${activeModalItem.customerPhone})`
+            : undefined
+        }
+        size="lg"
+        closeOnBackdrop={false}
+        headerIcon={
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
+            WA
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {/* Template Selector */}
+          <div className="space-y-1.5">
+            <label htmlFor="wa-template-select" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+              Select Template
+            </label>
+            <select
+              id="wa-template-select"
+              value={selectedTemplateKey}
+              onChange={(e) => handleTemplateChange(e.target.value)}
+              className="w-full min-h-[44px] text-xs bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+            >
+              {Object.values(COMMUNICATION_TEMPLATES).map((t) => (
+                <option key={t.key} value={t.key}>
+                  {t.name} ({t.category})
+                </option>
+              ))}
+            </select>
+          </div>
 
-            {/* Template Selector */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">Select Template</label>
-              <select
-                value={selectedTemplateKey}
-                onChange={(e) => handleTemplateChange(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-              >
-                {Object.values(COMMUNICATION_TEMPLATES).map((t) => (
-                  <option key={t.key} value={t.key}>
-                    {t.name} ({t.category})
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* Message Preview */}
+          <div className="space-y-1.5">
+            <label htmlFor="wa-message-preview" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+              Message Preview (Editable)
+            </label>
+            <textarea
+              id="wa-message-preview"
+              rows={5}
+              value={customMessage}
+              onChange={(e) => setCustomMessage(e.target.value)}
+              className="w-full text-xs bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-3 text-slate-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 leading-relaxed"
+            />
+            <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+              Variables have been safely resolved. You can freely edit this text before launching WhatsApp.
+            </p>
+          </div>
 
-            {/* Message Preview */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">Message Preview (Editable)</label>
-              <textarea
-                rows={5}
-                value={customMessage}
-                onChange={(e) => setCustomMessage(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 leading-relaxed"
-              />
-              <p className="text-[11px] text-slate-400">
-                Variables have been safely resolved. You can freely edit this text before launching WhatsApp.
-              </p>
-            </div>
-
-            <div className="pt-2 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setActiveModalItem(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleLaunchWhatsApp}
-                disabled={isPending}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-colors"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                {isPending ? "Opening..." : "Open wa.me"}
-              </button>
-              <button
-                type="button"
-                onClick={handleSendDirectWhatsApp}
-                disabled={isPending}
-                className="inline-flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
-              >
-                <Send className="h-3.5 w-3.5" />
-                {isPending ? "Sending..." : "Send Directly (API)"}
-              </button>
-            </div>
+          <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveModalItem(null)}
+              className="px-4 py-2 min-h-[44px] text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleLaunchWhatsApp}
+              disabled={isPending}
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-100 text-xs font-bold rounded-xl transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              {isPending ? "Opening..." : "Open wa.me"}
+            </button>
+            <button
+              type="button"
+              onClick={handleSendDirectWhatsApp}
+              disabled={isPending}
+              className="inline-flex items-center gap-2 px-5 py-2 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+            >
+              <Send className="h-3.5 w-3.5" />
+              {isPending ? "Sending..." : "Send Directly (API)"}
+            </button>
           </div>
         </div>
-      )}
+      </Modal>
 
       {/* LOG COMMUNICATION MODAL */}
-      {activeModalItem && modalMode === "log" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
-          <form
-            onSubmit={handleSubmitLog}
-            className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4"
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Record Communication</h3>
-                <p className="text-xs text-slate-500">Customer: {activeModalItem.customerName}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveModalItem(null)}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Channel</label>
-                <select
-                  value={logChannel}
-                  onChange={(e) => setLogChannel(e.target.value as CommunicationChannel)}
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
-                >
-                  <option value="phone">Phone Call</option>
-                  <option value="whatsapp">WhatsApp</option>
-                  <option value="in_person">In-Person Visit</option>
-                  <option value="sms">SMS</option>
-                  <option value="email">Email</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Direction</label>
-                <select
-                  value={logDirection}
-                  onChange={(e) => setLogDirection(e.target.value as CommunicationDirection)}
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
-                >
-                  <option value="outbound">Outbound (Shop $\rightarrow$ Customer)</option>
-                  <option value="inbound">Inbound (Customer $\rightarrow$ Shop)</option>
-                </select>
-              </div>
-            </div>
-
+      <Modal
+        isOpen={Boolean(activeModalItem && modalMode === "log")}
+        onClose={() => setActiveModalItem(null)}
+        title="Record Communication"
+        description={activeModalItem ? `Customer: ${activeModalItem.customerName}` : undefined}
+        size="md"
+        closeOnBackdrop={false}
+      >
+        <form onSubmit={handleSubmitLog} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Outcome</label>
+              <label htmlFor="log-channel-select" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+                Channel
+              </label>
               <select
-                value={logOutcome}
-                onChange={(e) => setLogOutcome(e.target.value as CommunicationOutcome)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                id="log-channel-select"
+                value={logChannel}
+                onChange={(e) => setLogChannel(e.target.value as CommunicationChannel)}
+                className="w-full min-h-[44px] text-xs bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-slate-800 dark:text-zinc-100"
               >
-                <option value="contacted">Customer Contacted / Spoke</option>
-                <option value="will_visit">Customer Will Visit Shop</option>
-                <option value="docs_awaited">Customer Promised Documents</option>
-                <option value="no_answer">No Answer / Switched Off</option>
-                <option value="resolved">Matter Resolved</option>
-                <option value="note_added">Informational Note</option>
+                <option value="phone">Phone Call</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="in_person">In-Person Visit</option>
+                <option value="sms">SMS</option>
+                <option value="email">Email</option>
+                <option value="other">Other</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Notes / Discussion Details</label>
-              <textarea
-                rows={3}
-                placeholder="What was discussed or agreed upon..."
-                value={logNotes}
-                onChange={(e) => setLogNotes(e.target.value)}
-                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
-              />
+              <label htmlFor="log-direction-select" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+                Direction
+              </label>
+              <select
+                id="log-direction-select"
+                value={logDirection}
+                onChange={(e) => setLogDirection(e.target.value as CommunicationDirection)}
+                className="w-full min-h-[44px] text-xs bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-slate-800 dark:text-zinc-100"
+              >
+                <option value="outbound">Outbound (Shop → Customer)</option>
+                <option value="inbound">Inbound (Customer → Shop)</option>
+              </select>
             </div>
+          </div>
 
-            <div className="pt-2 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setActiveModalItem(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isPending}
-                className="px-5 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
-              >
-                {isPending ? "Saving..." : "Save Communication"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+          <div className="space-y-1">
+            <label htmlFor="log-outcome-select" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+              Outcome
+            </label>
+            <select
+              id="log-outcome-select"
+              value={logOutcome}
+              onChange={(e) => setLogOutcome(e.target.value as CommunicationOutcome)}
+              className="w-full min-h-[44px] text-xs bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-slate-800 dark:text-zinc-100"
+            >
+              <option value="contacted">Customer Contacted / Spoke</option>
+              <option value="will_visit">Customer Will Visit Shop</option>
+              <option value="docs_awaited">Customer Promised Documents</option>
+              <option value="no_answer">No Answer / Switched Off</option>
+              <option value="resolved">Matter Resolved</option>
+              <option value="note_added">Informational Note</option>
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="log-notes-input" className="text-xs font-bold text-slate-700 dark:text-zinc-300">
+              Notes / Discussion Details
+            </label>
+            <textarea
+              id="log-notes-input"
+              rows={3}
+              placeholder="What was discussed or agreed upon..."
+              value={logNotes}
+              onChange={(e) => setLogNotes(e.target.value)}
+              className="w-full text-xs bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl p-3 text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
+            />
+          </div>
+
+          <div className="pt-2 flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveModalItem(null)}
+              className="px-4 py-2 min-h-[44px] text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="px-5 py-2 min-h-[44px] bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+            >
+              {isPending ? "Saving..." : "Save Communication"}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

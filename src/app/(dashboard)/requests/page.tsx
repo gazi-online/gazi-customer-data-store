@@ -38,7 +38,7 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
               href="/customers"
               className="inline-flex items-center justify-center px-3.5 py-2 min-h-[44px] bg-white dark:bg-zinc-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors shadow-xs text-slate-700 dark:text-zinc-200"
             >
-              <Search className="mr-1.5 h-3.5 w-3.5 text-slate-400" />
+              <Search className="mr-1.5 h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
               Find Customer
             </Link>
             <Link

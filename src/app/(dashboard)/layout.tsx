@@ -68,7 +68,7 @@ function SidebarContent({ pathname, onClose, isMobileDrawer = false, onRequestLo
   return (
     <div className="flex flex-col h-full select-none">
       {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 sm:px-5 border-b border-slate-200/80 shrink-0">
+      <div className="h-16 flex items-center justify-between px-4 sm:px-5 border-b border-slate-200/80 dark:border-zinc-800 shrink-0">
         <Link 
           href="/dashboard" 
           onClick={onClose}
@@ -78,8 +78,8 @@ function SidebarContent({ pathname, onClose, isMobileDrawer = false, onRequestLo
             <span className="font-extrabold text-base leading-none tracking-tight">G</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-base font-bold text-slate-900 tracking-tight leading-none mb-1">GCDS</span>
-            <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-400">
+            <span className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight leading-none mb-1">GCDS</span>
+            <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-400 dark:text-zinc-500">
               Customer Data Store
             </span>
           </div>
@@ -90,7 +90,7 @@ function SidebarContent({ pathname, onClose, isMobileDrawer = false, onRequestLo
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
           >
             <X className="h-5 w-5" />
           </button>
@@ -99,7 +99,7 @@ function SidebarContent({ pathname, onClose, isMobileDrawer = false, onRequestLo
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto" aria-label="Sidebar Navigation">
-        <div className="px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-slate-400">
+        <div className="px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-zinc-500">
           Main Menu
         </div>
         {navigation.map((item) => {
@@ -114,20 +114,20 @@ function SidebarContent({ pathname, onClose, isMobileDrawer = false, onRequestLo
               aria-current={isActive ? "page" : undefined}
               className={`flex items-center justify-between px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-medium transition-colors group ${
                 isActive 
-                  ? "bg-violet-50 text-violet-700 font-semibold shadow-2xs" 
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 font-semibold shadow-2xs" 
+                  : "text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/70 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
               <div className="flex items-center gap-3 truncate">
                 <Icon className={`h-5 w-5 shrink-0 transition-colors ${
                   isActive 
-                    ? "text-violet-600" 
-                    : "text-slate-400 group-hover:text-slate-600"
+                    ? "text-violet-600 dark:text-violet-400" 
+                    : "text-slate-400 dark:text-zinc-500 group-hover:text-slate-600 dark:group-hover:text-zinc-300"
                 }`} />
                 <span className="truncate">{item.name}</span>
               </div>
               {isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-violet-600 shrink-0 ml-2" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-violet-600 dark:bg-violet-400 shrink-0 ml-2" aria-hidden="true" />
               )}
             </Link>
           );
@@ -135,16 +135,16 @@ function SidebarContent({ pathname, onClose, isMobileDrawer = false, onRequestLo
       </nav>
 
       {/* Sidebar Footer */}
-      <div className="p-3 border-t border-slate-200/80 shrink-0 space-y-2 bg-slate-50/50">
+      <div className="p-3 border-t border-slate-200/80 dark:border-zinc-800 shrink-0 space-y-2 bg-slate-50/50 dark:bg-zinc-900/60">
         {/* Profile Card inside mobile drawer */}
         {isMobileDrawer && (
-          <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white border border-slate-200/70 shadow-2xs">
+          <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 shadow-2xs">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 select-none">
               GO
             </div>
             <div className="flex flex-col text-left truncate">
-              <span className="text-xs font-semibold text-slate-900 truncate leading-tight">Gazi Online</span>
-              <span className="text-[10px] text-slate-400 font-medium truncate leading-tight">Admin / Principal ID</span>
+              <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate leading-tight">Gazi Online</span>
+              <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-medium truncate leading-tight">Admin / Principal ID</span>
             </div>
           </div>
         )}
@@ -152,9 +152,9 @@ function SidebarContent({ pathname, onClose, isMobileDrawer = false, onRequestLo
         <button
           type="button"
           onClick={handleSignOutClick}
-          className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-zinc-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
-          <LogOut className="h-5 w-5 text-slate-400 group-hover:text-rose-500 transition-colors shrink-0" />
+          <LogOut className="h-5 w-5 text-slate-400 dark:text-zinc-500 group-hover:text-rose-500 dark:group-hover:text-rose-400 transition-colors shrink-0" />
           <span>Sign Out</span>
         </button>
       </div>

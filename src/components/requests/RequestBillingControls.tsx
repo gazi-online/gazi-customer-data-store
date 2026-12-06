@@ -11,7 +11,7 @@ import { PaymentStatus } from "@/types/service";
 import { GenerateInvoiceModal } from "./GenerateInvoiceModal";
 import { RecordPaymentModal } from "@/components/payments/RecordPaymentModal";
 import { setRequestPaymentWaiver } from "@/app/(dashboard)/services/actions";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 interface RequestBillingControlsProps {
   requestId: string;

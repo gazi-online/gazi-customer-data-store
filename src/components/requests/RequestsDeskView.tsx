@@ -165,7 +165,7 @@ export function RequestsDeskView({
             <span className="text-2xl font-black text-slate-900 dark:text-zinc-50">
               {metrics.activeCount}
             </span>
-            <span className="text-[11px] text-slate-400">requests in-flight</span>
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">requests in-flight</span>
           </div>
         </button>
 
@@ -191,7 +191,7 @@ export function RequestsDeskView({
             <span className="text-2xl font-black text-rose-600 dark:text-rose-400">
               {metrics.actionRequiredCount}
             </span>
-            <span className="text-[11px] text-slate-400">needs staff action</span>
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">needs staff action</span>
           </div>
         </button>
 
@@ -217,7 +217,7 @@ export function RequestsDeskView({
             <span className="text-2xl font-black text-slate-900 dark:text-zinc-50">
               {metrics.docsPendingCount}
             </span>
-            <span className="text-[11px] text-slate-400">awaiting uploads</span>
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">awaiting uploads</span>
           </div>
         </button>
 
@@ -243,7 +243,7 @@ export function RequestsDeskView({
             <span className="text-2xl font-black text-amber-600 dark:text-amber-400">
               {metrics.overdueCount}
             </span>
-            <span className="text-[11px] text-slate-400">past due date</span>
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">past due date</span>
           </div>
         </button>
       </div>
@@ -254,7 +254,7 @@ export function RequestsDeskView({
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           {/* Search bar */}
           <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-lg">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-zinc-500" aria-hidden="true" />
             <input
               type="text"
               placeholder="Search request #, app ref, customer name, phone, service..."
@@ -276,7 +276,7 @@ export function RequestsDeskView({
 
           {/* Sort Selector */}
           <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            <ArrowUpDown className="h-4 w-4 text-slate-400 shrink-0" />
+            <ArrowUpDown className="h-4 w-4 text-slate-400 dark:text-zinc-500 shrink-0" />
             <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Sort:</span>
             <select
               value={currentSort}
@@ -292,7 +292,7 @@ export function RequestsDeskView({
 
         {/* Row 2: Filter Selectors */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mr-1">
             <Filter className="h-3.5 w-3.5" />
             <span>Filters:</span>
           </div>
@@ -479,7 +479,7 @@ export function RequestsDeskView({
 
               <div className="flex items-center gap-4">
                 {/* Page Size Selector */}
-                <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400">
                   <span>Per page:</span>
                   <select
                     value={limit}

@@ -6,7 +6,7 @@ import { CustomerDocument, AiImportHistoryRecord } from "@/types/document";
 import { FileText, Cpu, RefreshCw, Archive, Replace, CheckCircle2, XCircle, Layers, User, Briefcase, Activity, Receipt, Download, Loader2, MessageSquare, CalendarClock, ClipboardList, ArrowRight, Send } from "lucide-react";
 import { rerunExtraction, archiveDocument, getDocumentSignedUrl } from "@/app/(dashboard)/documents/actions";
 import { sendDocumentViaWhatsAppAction } from "@/app/(dashboard)/communications/whatsapp-actions";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import { ReviewPanel } from "@/components/AiSmartImportEngine/components/ReviewPanel";
 import { MergedResult } from "@/components/AiSmartImportEngine/types";
 

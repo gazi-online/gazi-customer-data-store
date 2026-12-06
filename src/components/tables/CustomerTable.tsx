@@ -134,7 +134,7 @@ export function CustomerTable({ initialCustomers }: CustomerTableProps = {}) {
                 {normalizedStatus}
               </span>
             )}
-            <span className="text-slate-400">({visibleCustomers.length} results)</span>
+            <span className="text-slate-400 dark:text-zinc-500">({visibleCustomers.length} results)</span>
           </div>
           <button
             type="button"

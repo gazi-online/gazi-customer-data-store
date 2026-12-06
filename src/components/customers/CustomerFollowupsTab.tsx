@@ -15,7 +15,7 @@ import {
   Loader2,
   Check,
 } from "lucide-react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import {
   CustomerFollowupItem,
   CustomerFollowupsSummary,
@@ -266,7 +266,7 @@ export function CustomerFollowupsTab({
     }
     if (item.status === "cancelled") {
       return (
-        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">
           Cancelled
         </span>
       );
@@ -301,7 +301,7 @@ export function CustomerFollowupsTab({
         );
       default:
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">
             Open
           </span>
         );
@@ -425,7 +425,7 @@ export function CustomerFollowupsTab({
           onClick={() => setSelectedFilter("all")}
           className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors min-h-[36px] ${
             selectedFilter === "all"
-              ? "bg-slate-800 text-white shadow-2xs"
+              ? "bg-slate-800 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-2xs"
               : "bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50"
           }`}
         >
@@ -465,7 +465,7 @@ export function CustomerFollowupsTab({
                 </div>
 
                 <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                  <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
                   <span>Scheduled: {formatKolkataDateTime(item.followUpAt)}</span>
                 </div>
               </div>
@@ -476,7 +476,7 @@ export function CustomerFollowupsTab({
                   <span className="font-semibold text-slate-700 dark:text-zinc-300">Context: </span>
                   <span>{item.serviceName}</span>
                   {item.requestNumber && (
-                    <span className="ml-1 text-slate-400">({item.requestNumber})</span>
+                    <span className="ml-1 text-slate-400 dark:text-zinc-500">({item.requestNumber})</span>
                   )}
                 </div>
 

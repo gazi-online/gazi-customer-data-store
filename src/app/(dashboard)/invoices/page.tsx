@@ -169,8 +169,8 @@ async function InvoicesTableContent({
                       key={inv.id}
                       className="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 transition-colors group"
                     >
-                      <td className="py-4 px-4 font-mono font-bold text-violet-600 dark:text-violet-400">
-                        <Link href={`/invoices/${inv.id}`} className="hover:underline">
+                      <td className="py-4 px-4 font-mono font-bold whitespace-nowrap text-violet-600 dark:text-violet-400">
+                        <Link href={`/invoices/${inv.id}`} className="hover:underline whitespace-nowrap">
                           #{inv.invoice_number}
                         </Link>
                       </td>
@@ -186,11 +186,11 @@ async function InvoicesTableContent({
                           customerName
                         )}
                       </td>
-                      <td className="py-4 px-4 text-zinc-600 dark:text-zinc-400 text-xs">
-                        {new Date(inv.invoice_date).toLocaleDateString()}
+                      <td className="py-4 px-4 text-zinc-600 dark:text-zinc-400 text-xs whitespace-nowrap">
+                        {new Date(inv.invoice_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                       </td>
-                      <td className="py-4 px-4 text-zinc-600 dark:text-zinc-400 text-xs">
-                        {inv.due_date ? new Date(inv.due_date).toLocaleDateString() : "-"}
+                      <td className="py-4 px-4 text-zinc-600 dark:text-zinc-400 text-xs whitespace-nowrap">
+                        {inv.due_date ? new Date(inv.due_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                       </td>
                       <td className="py-4 px-4 text-right font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                         {formatCurrency(inv.total_amount)}
@@ -302,9 +302,9 @@ async function InvoicesTableContent({
                   {/* Dates & Actions Row */}
                   <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between gap-2">
                     <div className="text-[11px] text-zinc-400">
-                      <span>Date: {new Date(inv.invoice_date).toLocaleDateString()}</span>
+                      <span>Date: {new Date(inv.invoice_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
                       {inv.due_date && (
-                        <span className="ml-2 font-medium">Due: {new Date(inv.due_date).toLocaleDateString()}</span>
+                        <span className="ml-2 font-medium">Due: {new Date(inv.due_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
                       )}
                     </div>
 

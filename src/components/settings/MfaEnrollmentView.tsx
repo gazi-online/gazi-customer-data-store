@@ -26,7 +26,7 @@ import {
   unenrollOwnMfaFactorAction,
 } from "@/app/(dashboard)/settings/security/mfa/actions";
 import type { MfaFactorSummary } from "@/lib/auth/mfa";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 type ViewState =
   | "LOADING"
@@ -232,7 +232,7 @@ export function MfaEnrollmentView() {
       <div className="flex items-center gap-2">
         <Link
           href="/settings"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 transition-colors py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Settings</span>
@@ -240,16 +240,16 @@ export function MfaEnrollmentView() {
       </div>
 
       {/* Page Header */}
-      <div className="border-b border-slate-200/80 pb-5">
+      <div className="border-b border-slate-200/80 dark:border-zinc-800 pb-5">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-600 shrink-0 shadow-xs">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-violet-50 dark:bg-violet-950/60 border border-violet-100 dark:border-violet-900/50 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0 shadow-xs">
             <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
               Two-Step Verification
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
               Protect your GCDS account with an authenticator app.
             </p>
           </div>
@@ -258,9 +258,9 @@ export function MfaEnrollmentView() {
 
       {/* 1. LOADING STATE */}
       {viewState === "LOADING" && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-8 shadow-xs flex flex-col items-center justify-center space-y-3 min-h-[260px]">
-          <Loader2 className="h-7 w-7 text-violet-600 animate-spin" />
-          <p className="text-xs sm:text-sm font-medium text-slate-500">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-8 shadow-xs flex flex-col items-center justify-center space-y-3 min-h-[260px]">
+          <Loader2 className="h-7 w-7 text-violet-600 dark:text-violet-400 animate-spin" />
+          <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-zinc-400">
             Checking verification status...
           </p>
         </div>
@@ -268,30 +268,30 @@ export function MfaEnrollmentView() {
 
       {/* 2. ALREADY ENABLED STATE */}
       {viewState === "ALREADY_ENABLED" && (
-        <div className="bg-white rounded-2xl border border-emerald-200/80 p-5 sm:p-7 shadow-xs space-y-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 p-5 sm:p-7 shadow-xs space-y-6">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+            <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100">
                   Two-Step Verification is Enabled
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                   Active
                 </span>
                 {isAal2 ? (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                     AAL2 Verified
                   </span>
                 ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">
                     AAL1 (Standard)
                   </span>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
                 Your authenticator app is configured and ready for two-step verification.
               </p>
             </div>
@@ -299,23 +299,23 @@ export function MfaEnrollmentView() {
 
           {/* Enrolled Factors List */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider">
               Enrolled Authenticators ({verifiedFactors.length})
             </h3>
             {verifiedFactors.map((factor, idx) => (
               <div
                 key={factor.id}
-                className="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="bg-slate-50 dark:bg-zinc-950 rounded-xl p-4 border border-slate-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-violet-100/70 text-violet-700 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-violet-100/70 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
                     <Smartphone className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-900">
+                    <div className="text-xs font-bold text-slate-900 dark:text-zinc-100">
                       {factor.friendlyName || (idx === 0 ? "Primary Authenticator" : "Backup Authenticator")}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-slate-400 dark:text-zinc-500">
                       Enrolled: {factor.createdAt ? new Date(factor.createdAt).toLocaleDateString("en-IN") : "Active"}
                     </div>
                   </div>
@@ -335,7 +335,7 @@ export function MfaEnrollmentView() {
                       <button
                         type="button"
                         onClick={() => setFactorToRemove(null)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-800 transition-colors"
+                        className="px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 transition-colors"
                       >
                         Cancel
                       </button>
@@ -350,7 +350,7 @@ export function MfaEnrollmentView() {
                         }
                         setFactorToRemove(factor.id);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors"
                     >
                       <Trash2 className="h-3 w-3" />
                       <span>Remove</span>
@@ -364,7 +364,7 @@ export function MfaEnrollmentView() {
           {errorMessage && (
             <div
               aria-live="polite"
-              className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5"
+              className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-xs flex items-start gap-2.5"
             >
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
@@ -372,7 +372,7 @@ export function MfaEnrollmentView() {
           )}
 
           {/* Action buttons: Backup authenticator and back */}
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-t border-slate-100">
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-t border-slate-100 dark:border-zinc-800">
             {verifiedFactors.length < 2 && (
               <button
                 type="button"
@@ -392,7 +392,7 @@ export function MfaEnrollmentView() {
             <button
               type="button"
               onClick={() => router.push("/settings")}
-              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] sm:min-h-[38px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] sm:min-h-[38px] bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-bold rounded-xl transition-colors"
             >
               Back to Settings
             </button>
@@ -402,44 +402,44 @@ export function MfaEnrollmentView() {
 
       {/* 3. READY TO ENROLL STATE */}
       {viewState === "READY_TO_ENROLL" && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-6">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 sm:p-7 shadow-xs space-y-6">
           <div className="space-y-2">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100">
               Set Up an Authenticator App
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
               When two-step verification is enabled, you can use a 6-digit security code generated by your authenticator app to protect your account.
             </p>
           </div>
 
           {/* Simple step-by-step guidance */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-100 space-y-1.5">
-              <div className="text-xs font-bold text-violet-700 bg-violet-100/60 w-6 h-6 rounded-full flex items-center justify-center mb-2">
+            <div className="bg-slate-50/80 dark:bg-zinc-950 rounded-xl p-4 border border-slate-100 dark:border-zinc-800 space-y-1.5">
+              <div className="text-xs font-bold text-violet-700 dark:text-violet-300 bg-violet-100/60 dark:bg-violet-950/60 w-6 h-6 rounded-full flex items-center justify-center mb-2">
                 1
               </div>
-              <h3 className="text-xs font-bold text-slate-900">Open App</h3>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
+              <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-100">Open App</h3>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
                 Open Google Authenticator, Microsoft Authenticator, 1Password, or Authy on your phone.
               </p>
             </div>
 
-            <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-100 space-y-1.5">
-              <div className="text-xs font-bold text-violet-700 bg-violet-100/60 w-6 h-6 rounded-full flex items-center justify-center mb-2">
+            <div className="bg-slate-50/80 dark:bg-zinc-950 rounded-xl p-4 border border-slate-100 dark:border-zinc-800 space-y-1.5">
+              <div className="text-xs font-bold text-violet-700 dark:text-violet-300 bg-violet-100/60 dark:bg-violet-950/60 w-6 h-6 rounded-full flex items-center justify-center mb-2">
                 2
               </div>
-              <h3 className="text-xs font-bold text-slate-900">Scan QR Code</h3>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
+              <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-100">Scan QR Code</h3>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
                 Use your authenticator app to scan the QR code displayed on the next screen.
               </p>
             </div>
 
-            <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-100 space-y-1.5">
-              <div className="text-xs font-bold text-violet-700 bg-violet-100/60 w-6 h-6 rounded-full flex items-center justify-center mb-2">
+            <div className="bg-slate-50/80 dark:bg-zinc-950 rounded-xl p-4 border border-slate-100 dark:border-zinc-800 space-y-1.5">
+              <div className="text-xs font-bold text-violet-700 dark:text-violet-300 bg-violet-100/60 dark:bg-violet-950/60 w-6 h-6 rounded-full flex items-center justify-center mb-2">
                 3
               </div>
-              <h3 className="text-xs font-bold text-slate-900">Enter Code</h3>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
+              <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-100">Enter Code</h3>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
                 Enter the 6-digit code shown in your app to confirm setup and activate protection.
               </p>
             </div>
@@ -448,14 +448,14 @@ export function MfaEnrollmentView() {
           {errorMessage && (
             <div
               aria-live="polite"
-              className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5"
+              className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-xs flex items-start gap-2.5"
             >
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-t border-slate-100">
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-t border-slate-100 dark:border-zinc-800">
             <button
               type="button"
               onClick={handleStartEnrollment}
@@ -476,7 +476,7 @@ export function MfaEnrollmentView() {
             </button>
             <Link
               href="/settings"
-              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-colors"
             >
               Cancel
             </Link>
@@ -486,18 +486,18 @@ export function MfaEnrollmentView() {
 
       {/* 4. ENROLLING / QR DISPLAY STATE */}
       {viewState === "ENROLLING" && qrCodeSvg && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-6">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 sm:p-7 shadow-xs space-y-6">
+          <div className="border-b border-slate-100 dark:border-zinc-800 pb-4">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-100">
               Scan the QR Code
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-0.5">
               Open your authenticator app and point your phone camera at this QR code.
             </p>
           </div>
 
           {/* Centered high-contrast QR display */}
-          <div className="flex flex-col items-center justify-center p-4 sm:p-6 bg-slate-50/60 rounded-2xl border border-slate-100">
+          <div className="flex flex-col items-center justify-center p-4 sm:p-6 bg-slate-50/60 dark:bg-zinc-950 rounded-2xl border border-slate-100 dark:border-zinc-800">
             <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -508,48 +508,48 @@ export function MfaEnrollmentView() {
                 className="w-44 h-44 sm:w-52 sm:h-52 object-contain mx-auto"
               />
             </div>
-            <p className="text-[11px] text-slate-500 mt-3 text-center">
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-3 text-center">
               Works with Google Authenticator, Microsoft Authenticator, 1Password, or Authy.
             </p>
           </div>
 
           {/* Collapsible Manual Setup Key Fallback */}
           {manualSecret && (
-            <div className="border border-slate-200/80 rounded-xl overflow-hidden">
+            <div className="border border-slate-200/80 dark:border-zinc-800 rounded-xl overflow-hidden">
               <button
                 type="button"
                 onClick={() => setShowManualKey(!showManualKey)}
-                className="w-full flex items-center justify-between p-3.5 text-xs font-semibold text-slate-700 bg-slate-50/60 hover:bg-slate-100/80 transition-colors text-left"
+                className="w-full flex items-center justify-between p-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 bg-slate-50/60 dark:bg-zinc-950 hover:bg-slate-100/80 dark:hover:bg-zinc-800/80 transition-colors text-left"
               >
                 <span className="flex items-center gap-2">
-                  <KeyRound className="h-3.5 w-3.5 text-slate-500" />
+                  <KeyRound className="h-3.5 w-3.5 text-slate-500 dark:text-zinc-400" />
                   <span>Can&apos;t scan the QR code? Use manual setup key</span>
                 </span>
                 {showManualKey ? (
-                  <ChevronUp className="h-4 w-4 text-slate-400" />
+                  <ChevronUp className="h-4 w-4 text-slate-400 dark:text-zinc-500" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 text-slate-400" />
+                  <ChevronDown className="h-4 w-4 text-slate-400 dark:text-zinc-500" />
                 )}
               </button>
 
               {showManualKey && (
-                <div className="p-4 bg-white border-t border-slate-100 space-y-3">
-                  <p className="text-[11px] text-slate-500">
+                <div className="p-4 bg-white dark:bg-zinc-900 border-t border-slate-100 dark:border-zinc-800 space-y-3">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     If you cannot scan the code, enter this key manually into your authenticator app:
                   </p>
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs text-slate-800 tracking-wider break-all select-all">
+                    <div className="flex-1 px-3 py-2 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg font-mono text-xs text-slate-800 dark:text-zinc-200 tracking-wider break-all select-all">
                       {manualSecret}
                     </div>
                     <button
                       type="button"
                       onClick={handleCopySecret}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-semibold rounded-lg transition-colors shrink-0"
                     >
                       {hasCopiedSecret ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                          <span className="text-emerald-700">Copied</span>
+                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-700 dark:text-emerald-300">Copied</span>
                         </>
                       ) : (
                         <>
@@ -559,7 +559,7 @@ export function MfaEnrollmentView() {
                       )}
                     </button>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-start gap-2">
+                  <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[11px] flex items-start gap-2">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                     <span>
                       Keep this key private. Never share it with anyone.
@@ -571,11 +571,11 @@ export function MfaEnrollmentView() {
           )}
 
           {/* Verification Code Form */}
-          <form onSubmit={handleVerifySubmit} className="space-y-4 pt-2 border-t border-slate-100">
+          <form onSubmit={handleVerifySubmit} className="space-y-4 pt-2 border-t border-slate-100 dark:border-zinc-800">
             <div className="space-y-1.5">
               <label
                 htmlFor="totp-code-input"
-                className="block text-xs font-bold text-slate-900"
+                className="block text-xs font-bold text-slate-900 dark:text-zinc-100"
               >
                 Enter the 6-Digit Code from Your Authenticator App
               </label>
@@ -589,9 +589,9 @@ export function MfaEnrollmentView() {
                 value={totpCode}
                 onChange={handleCodeChange}
                 placeholder="000000"
-                className="w-full max-w-xs px-4 py-3 bg-white border border-slate-300 rounded-xl text-center text-xl sm:text-2xl font-mono tracking-[0.3em] font-bold text-slate-900 placeholder:text-slate-300 focus:outline-hidden focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition-all shadow-xs"
+                className="w-full max-w-xs px-4 py-3 bg-white dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 rounded-xl text-center text-xl sm:text-2xl font-mono tracking-[0.3em] font-bold text-slate-900 dark:text-zinc-100 placeholder:text-slate-300 dark:placeholder:text-zinc-700 focus:outline-hidden focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition-all shadow-xs"
               />
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                 Codes refresh every 30 seconds in your app.
               </p>
             </div>
@@ -599,7 +599,7 @@ export function MfaEnrollmentView() {
             {errorMessage && (
               <div
                 aria-live="polite"
-                className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5"
+                className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-xs flex items-start gap-2.5"
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{errorMessage}</span>
@@ -629,7 +629,7 @@ export function MfaEnrollmentView() {
                 type="button"
                 onClick={handleCancelEnrollment}
                 disabled={isCancelling || isVerifying}
-                className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] sm:min-h-[40px] text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-colors disabled:opacity-50"
               >
                 {isCancelling ? "Cancelling..." : "Cancel"}
               </button>
@@ -640,16 +640,16 @@ export function MfaEnrollmentView() {
 
       {/* 5. SUCCESS STATE */}
       {viewState === "SUCCESS" && (
-        <div className="bg-white rounded-2xl border border-emerald-200/80 p-6 sm:p-8 shadow-xs space-y-5 text-center">
-          <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mx-auto shadow-xs">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/50 p-6 sm:p-8 shadow-xs space-y-5 text-center">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto shadow-xs">
             <CheckCircle2 className="h-7 w-7" />
           </div>
 
           <div className="space-y-1.5 max-w-md mx-auto">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-100">
               Two-Step Verification is Enabled
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
               Your authenticator app is configured and ready for two-step verification.
             </p>
           </div>
@@ -658,7 +658,7 @@ export function MfaEnrollmentView() {
             <button
               type="button"
               onClick={() => router.push("/settings")}
-              className="inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] sm:min-h-[40px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors"
+              className="inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] sm:min-h-[40px] bg-slate-900 dark:bg-zinc-100 hover:bg-slate-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors"
             >
               Done
             </button>

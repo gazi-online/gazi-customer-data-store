@@ -26,13 +26,14 @@ import { getCustomerLookupRows } from "../customers/actions";
 import { DocumentUploadForm } from "@/components/forms/DocumentUploadForm";
 import { DocumentGrid } from "@/components/shared/DocumentGrid";
 import { DocumentVaultRow } from "@/types/document";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys, DASHBOARD_MEMORY_SCOPE } from "@/lib/queryKeys";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Modal } from "@/components/ui/Modal";
 import { InlineErrorState } from "@/components/ui/InlineErrorState";
 
 const DOCUMENT_TYPES = [
@@ -672,40 +673,30 @@ function DocumentsContent() {
       )}
 
       {/* Upload Modal Dialog */}
-      {isUploadModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-950/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-6 max-w-xl w-full shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 gap-2">
-              <div className="flex items-center space-x-2.5 min-w-0">
-                <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                  <UploadCloud className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-50 truncate">Upload Document</h3>
-                  <p className="text-[11px] sm:text-xs text-zinc-500 truncate">Saved in private Supabase storage</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsUploadModalOpen(false)}
-                className="p-2 min-h-[38px] min-w-[38px] flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <DocumentUploadForm
-              customers={customerLookup}
-              onSuccess={() => {
-                setIsUploadModalOpen(false);
-                queryClient.invalidateQueries({
-                  queryKey: queryKeys.documents.vaultLists(DASHBOARD_MEMORY_SCOPE),
-                });
-              }}
-              onCancel={() => setIsUploadModalOpen(false)}
-            />
+      <Modal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        title="Upload Document"
+        description="Saved in private Supabase storage"
+        size="xl"
+        closeOnBackdrop={false}
+        headerIcon={
+          <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <UploadCloud className="h-5 w-5" />
           </div>
-        </div>
-      )}
+        }
+      >
+        <DocumentUploadForm
+          customers={customerLookup}
+          onSuccess={() => {
+            setIsUploadModalOpen(false);
+            queryClient.invalidateQueries({
+              queryKey: queryKeys.documents.vaultLists(DASHBOARD_MEMORY_SCOPE),
+            });
+          }}
+          onCancel={() => setIsUploadModalOpen(false)}
+        />
+      </Modal>
     </div>
   );
 }
@@ -714,7 +705,7 @@ export default function DocumentsPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+        <div className="p-12 flex flex-col items-center justify-center text-slate-400 dark:text-zinc-500 gap-2">
           <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
           <p className="text-sm">Loading document vault...</p>
         </div>

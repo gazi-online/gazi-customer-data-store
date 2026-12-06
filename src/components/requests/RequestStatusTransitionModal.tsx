@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CustomerServiceStatus } from "@/types/service";
 import {
@@ -9,8 +9,9 @@ import {
 } from "@/lib/services/serviceRequestWorkflow";
 import { transitionServiceRequestStatus } from "@/app/(dashboard)/services/actions";
 import { RequestStatusBadge } from "./RequestStatusBadge";
-import { toast } from "sonner";
-import { X, ArrowRight, AlertTriangle, Loader2 } from "lucide-react";
+import { notify as toast } from "@/lib/toast";
+import { ArrowRight, AlertTriangle, Loader2 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 
 interface RequestStatusTransitionModalProps {
   isOpen: boolean;
@@ -47,19 +48,6 @@ export function RequestStatusTransitionModal({
   );
   const [rejectionReason, setRejectionReason] = useState<string>("");
   const [validationError, setValidationError] = useState<string | null>(null);
-
-  // Handle Escape key to close
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen && !isPending) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isPending, onClose]);
-
-  if (!isOpen) return null;
 
   const isTerminal = allowedTargets.length === 0;
 
@@ -141,45 +129,18 @@ export function RequestStatusTransitionModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isPending) onClose();
+    <Modal
+      isOpen={isOpen}
+      onClose={() => {
+        if (!isPending) onClose();
       }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="transition-modal-title"
+      title={`Update Workflow Status (${requestNumber || "SR"})`}
+      description="Select permissible workflow progression state"
+      size="lg"
+      closeOnBackdrop={false}
     >
-      <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="p-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between bg-slate-50/70 dark:bg-zinc-900/50">
-          <div>
-            <h3
-              id="transition-modal-title"
-              className="text-base font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2"
-            >
-              Update Workflow Status
-              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
-                {requestNumber || "SR"}
-              </span>
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-              Select permissible workflow progression state
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isPending}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors disabled:opacity-50"
-            aria-label="Close modal"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
+      {/* Body */}
+      <form onSubmit={handleSubmit} className="space-y-5">
           {/* Current Status display */}
           <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200/80 dark:border-zinc-800 text-xs">
             <span className="font-medium text-slate-600 dark:text-zinc-400">Current Status</span>
@@ -274,7 +235,7 @@ export function RequestStatusTransitionModal({
                     htmlFor="app-ref-input"
                     className="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider"
                   >
-                    Application / Ack Reference <span className="text-slate-400 font-normal lowercase">(optional)</span>
+                    Application / Ack Reference <span className="text-slate-400 dark:text-zinc-500 font-normal lowercase">(optional)</span>
                   </label>
                   <input
                     id="app-ref-input"
@@ -306,7 +267,7 @@ export function RequestStatusTransitionModal({
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors disabled:opacity-50"
+              className="px-4 py-2 min-h-[44px] text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors disabled:opacity-50"
             >
               {isTerminal ? "Close" : "Cancel"}
             </button>
@@ -315,7 +276,7 @@ export function RequestStatusTransitionModal({
               <button
                 type="submit"
                 disabled={isPending || !selectedTarget || (selectedTarget === "rejected" && !rejectionReason.trim())}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl shadow-xs transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-xl shadow-xs transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isPending ? (
                   <>
@@ -331,8 +292,7 @@ export function RequestStatusTransitionModal({
               </button>
             )}
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }

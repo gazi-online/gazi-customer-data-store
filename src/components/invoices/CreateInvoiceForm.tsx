@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2, ArrowLeft, Receipt, Calculator, Save } from "lucide-react";
 import { BillingEngine } from "@/lib/billing/BillingEngine";
 import { createInvoice } from "@/app/(dashboard)/invoices/actions";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import Link from "next/link";
 
 interface CustomerOption {

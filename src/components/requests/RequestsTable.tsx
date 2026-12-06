@@ -17,7 +17,7 @@ import {
   Clock,
 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 interface RequestsTableProps {
   requests: ServiceRequestDeskRow[];
@@ -57,20 +57,20 @@ export function RequestsTable({ requests, onInspect, onTransition }: RequestsTab
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm border-collapse min-w-[1000px]">
+      <table className="w-full text-left text-sm border-collapse min-w-[1180px]">
         <thead>
-          <tr className="bg-slate-50/90 dark:bg-zinc-900/90 border-b border-slate-200 dark:border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-            <th className="py-3 px-4 w-[160px]">Request #</th>
-            <th className="py-3 px-4 w-[200px]">Customer</th>
-            <th className="py-3 px-4 w-[180px]">Service / Portal</th>
-            <th className="py-3 px-4 w-[160px]">App Reference</th>
-            <th className="py-3 px-3 text-center w-[90px]">Priority</th>
-            <th className="py-3 px-4 text-center w-[150px]">Workflow Status</th>
-            <th className="py-3 px-4 w-[130px]">Due Date</th>
-            <th className="py-3 px-3 text-center w-[110px]">Follow-up</th>
-            <th className="py-3 px-4 text-right w-[140px]">Fee & Payment</th>
-            <th className="py-3 px-3 text-center w-[80px]">Docs</th>
-            <th className="py-3 px-4 text-right w-[100px]">Actions</th>
+          <tr className="bg-slate-50/90 dark:bg-zinc-900/90 border-b border-slate-200 dark:border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+            <th className="py-3 px-4 min-w-[175px]">Request #</th>
+            <th className="py-3 px-4 min-w-[180px]">Customer</th>
+            <th className="py-3 px-4 min-w-[160px]">Service / Portal</th>
+            <th className="py-3 px-4 min-w-[130px]">App Reference</th>
+            <th className="py-3 px-3 text-center">Priority</th>
+            <th className="py-3 px-4 text-center">Workflow Status</th>
+            <th className="py-3 px-4 whitespace-nowrap">Due Date</th>
+            <th className="py-3 px-3 text-center whitespace-nowrap">Follow-up</th>
+            <th className="py-3 px-4 text-right whitespace-nowrap">Fee &amp; Payment</th>
+            <th className="py-3 px-3 text-center">Docs</th>
+            <th className="py-3 px-4 text-right">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
@@ -90,13 +90,13 @@ export function RequestsTable({ requests, onInspect, onTransition }: RequestsTab
                         <button
                           type="button"
                           onClick={() => onInspect(req.id)}
-                          className="font-mono font-bold text-xs text-slate-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 hover:underline text-left cursor-pointer transition-colors"
+                          className="font-mono font-bold text-xs whitespace-nowrap text-slate-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 hover:underline text-left cursor-pointer transition-colors"
                           title="Inspect Request"
                         >
                           {req.requestNumber || "SR-PENDING"}
                         </button>
                       ) : (
-                        <span className="font-mono font-bold text-xs text-slate-900 dark:text-zinc-100">
+                        <span className="font-mono font-bold text-xs whitespace-nowrap text-slate-900 dark:text-zinc-100">
                           {req.requestNumber || "SR-PENDING"}
                         </span>
                       )}
@@ -136,7 +136,7 @@ export function RequestsTable({ requests, onInspect, onTransition }: RequestsTab
                     <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
                       {req.customerPhone && (
                         <span className="flex items-center gap-1">
-                          <Phone className="h-2.5 w-2.5 text-slate-400" />
+                          <Phone className="h-2.5 w-2.5 text-slate-400 dark:text-zinc-500" />
                           {req.customerPhone}
                         </span>
                       )}
@@ -289,7 +289,7 @@ export function RequestsTable({ requests, onInspect, onTransition }: RequestsTab
                 {/* 9. Attached Docs Count */}
                 <td className="py-3.5 px-3 align-top text-center">
                   <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-zinc-400 font-medium">
-                    <FileText className="h-3.5 w-3.5 text-slate-400" />
+                    <FileText className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
                     {req.attachedDocumentCount}
                   </span>
                 </td>

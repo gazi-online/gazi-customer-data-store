@@ -103,7 +103,7 @@ export function CustomerActivityTimelineTab({
       case "followup_completed":
         return <CalendarClock className="h-4 w-4 text-amber-600" />;
       default:
-        return <Clock className="h-4 w-4 text-slate-500" />;
+        return <Clock className="h-4 w-4 text-slate-500 dark:text-zinc-400" />;
     }
   };
 
@@ -316,7 +316,7 @@ export function CustomerActivityTimelineTab({
               {/* Contextual Link */}
               {evt.metadata?.linkUrl && (
                 <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-slate-400 dark:text-zinc-500">
                     {evt.metadata.reference ? `Ref: ${evt.metadata.reference}` : ""}
                   </span>
                   <Link

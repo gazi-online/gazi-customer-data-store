@@ -35,8 +35,9 @@ import { queryKeys, DASHBOARD_MEMORY_SCOPE } from "@/lib/queryKeys";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { InlineErrorState } from "@/components/ui/InlineErrorState";
+import { Modal } from "@/components/ui/Modal";
 import { QuickFollowupResolveModal } from "./QuickFollowupResolveModal";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 interface OperationsInboxViewProps {
   initialSummary?: OperationsInboxSummary;
@@ -292,7 +293,7 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
           <div className="space-y-1.5 min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               {getPriorityBadge(alert.priority)}
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">
                 {alert.category}
               </span>
               {alert.reason && (
@@ -302,18 +303,18 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
               )}
             </div>
 
-            <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight leading-snug">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight leading-snug">
               {alert.title}
-            </h4>
+            </h3>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
               {alert.description}
             </p>
 
-            <div className="flex items-center gap-3 sm:gap-4 flex-wrap text-xs text-slate-500 pt-1">
+            <div className="flex items-center gap-3 sm:gap-4 flex-wrap text-xs text-slate-500 dark:text-zinc-400 pt-1">
               {alert.customerName && (
                 <div className="flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-slate-400" />
+                  <User className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
                   <span>Customer:</span>
                   {alert.customerId ? (
                     <Link
@@ -332,7 +333,7 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
 
               {(alert.formattedDueDate || alert.dueDate) && (
                 <div className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                  <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
                   <span>Target Date:</span>
                   <span className="font-medium text-slate-800 dark:text-zinc-200">
                     {alert.formattedDueDate || alert.dueDate}
@@ -419,7 +420,7 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
               href="/requests"
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700/50 text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors"
             >
-              <ClipboardList className="h-3.5 w-3.5 text-slate-400" />
+              <ClipboardList className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-500" />
               Requests Desk
             </Link>
             <Link
@@ -542,7 +543,7 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-zinc-500" />
             <input
               type="text"
               placeholder="Search by customer, service, reason, or details..."
@@ -552,18 +553,19 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 min-h-[32px] min-w-[32px] flex items-center justify-center"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl"
                 aria-label="Clear search query"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
           {/* Priority Filters */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 shrink-0 mr-1">
               Priority:
             </span>
             {[
@@ -575,8 +577,9 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
             ].map((p) => (
               <button
                 key={p.id}
+                type="button"
                 onClick={() => setSelectedPriority(p.id)}
-                className={`px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-semibold transition-colors shrink-0 whitespace-nowrap ${
+                className={`px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold transition-colors shrink-0 whitespace-nowrap ${
                   selectedPriority === p.id
                     ? "bg-violet-600 text-white shadow-xs"
                     : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-700"
@@ -590,8 +593,8 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
 
         {/* Type Filter and Bulk Controls */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none w-full sm:w-auto">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 shrink-0 mr-1">
               Category:
             </span>
             {[
@@ -603,8 +606,9 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
             ].map((cat) => (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-semibold transition-colors shrink-0 whitespace-nowrap ${
+                className={`px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold transition-colors shrink-0 whitespace-nowrap ${
                   selectedCategory === cat.id
                     ? "bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-xs"
                     : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-zinc-700"
@@ -688,7 +692,7 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
               action={
                 <Link
                   href="/dashboard"
-                  className="px-4 py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors inline-flex items-center shadow-xs"
+                  className="px-4 py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900 rounded-xl text-xs sm:text-sm font-semibold transition-colors inline-flex items-center shadow-xs"
                 >
                   Return to Dashboard
                 </Link>
@@ -788,97 +792,70 @@ export function OperationsInboxView({ initialSummary }: OperationsInboxViewProps
       />
 
       {/* Document Verification Confirmation Modal (Phase 12) */}
-      {verifyConfirmAlert && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isVerifyingDoc) setVerifyConfirmAlert(null);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="verify-doc-dialog-title"
-            className="w-full max-w-md bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xl overflow-hidden flex flex-col"
-          >
-            <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-400 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2
-                    id="verify-doc-dialog-title"
-                    className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight"
-                  >
-                    Verify Document
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">
-                    Confirm staff verification of document association
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setVerifyConfirmAlert(null)}
-                disabled={isVerifyingDoc}
-                aria-label="Close dialog"
-                className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="p-4 sm:p-5 space-y-4">
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/70 dark:border-zinc-800 text-xs space-y-2">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-semibold text-slate-900 dark:text-zinc-100">
-                    {verifyConfirmAlert.customerName || "Customer"}
-                  </span>
-                  {verifyConfirmAlert.requestNumber && (
-                    <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-zinc-300 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded border border-slate-200/80 dark:border-zinc-700">
-                      Ref: {verifyConfirmAlert.requestNumber}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
-                  <span className="text-slate-400">Requirement Tag:</span>
-                  <span className="font-bold text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/40 px-2 py-0.5 rounded border border-violet-100 dark:border-violet-900/40">
-                    {verifyConfirmAlert.requirementTag || "general"}
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-                Are you sure you want to mark this document association as verified for this service request?
-              </p>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setVerifyConfirmAlert(null)}
-                  disabled={isVerifyingDoc}
-                  className="px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleConfirmVerifyDoc}
-                  disabled={isVerifyingDoc}
-                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 shadow-xs transition-colors disabled:opacity-50"
-                >
-                  {isVerifyingDoc && <Loader2 className="h-4 w-4 animate-spin" />}
-                  <span>Confirm Verification</span>
-                </button>
-              </div>
-            </div>
+      <Modal
+        isOpen={!!verifyConfirmAlert}
+        onClose={() => {
+          if (!isVerifyingDoc) setVerifyConfirmAlert(null);
+        }}
+        title="Verify Document"
+        description="Confirm staff verification of document association"
+        size="md"
+        disableClose={isVerifyingDoc}
+        icon={
+          <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-400 flex items-center justify-center shrink-0">
+            <ShieldCheck className="h-5 w-5" />
           </div>
-        </div>
-      )}
+        }
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setVerifyConfirmAlert(null)}
+              disabled={isVerifyingDoc}
+              className="px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmVerifyDoc}
+              disabled={isVerifyingDoc}
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 shadow-xs transition-colors disabled:opacity-50"
+            >
+              {isVerifyingDoc && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>Confirm Verification</span>
+            </button>
+          </>
+        }
+      >
+        {verifyConfirmAlert && (
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/70 dark:border-zinc-800 text-xs space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-semibold text-slate-900 dark:text-zinc-100">
+                  {verifyConfirmAlert.customerName || "Customer"}
+                </span>
+                {verifyConfirmAlert.requestNumber && (
+                  <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-zinc-300 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded border border-slate-200/80 dark:border-zinc-700">
+                    Ref: {verifyConfirmAlert.requestNumber}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-400">
+                <span className="text-slate-400 dark:text-zinc-500">Requirement Tag:</span>
+                <span className="font-bold text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/40 px-2 py-0.5 rounded border border-violet-100 dark:border-violet-900/40">
+                  {verifyConfirmAlert.requirementTag || "general"}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+              Are you sure you want to mark this document association as verified for this service request?
+            </p>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

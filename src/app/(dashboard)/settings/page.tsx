@@ -19,7 +19,7 @@ export default async function SettingsPage(props: SettingsPageProps) {
       : undefined;
 
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">Loading settings...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400 dark:text-zinc-500">Loading settings...</div>}>
       <SettingsTabsView initialTab={initialTab} />
     </Suspense>
   );

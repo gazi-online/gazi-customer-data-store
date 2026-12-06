@@ -144,23 +144,23 @@ export function ServiceTable({ initialServices }: ServiceTableProps = {}) {
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={`service-skeleton-${i}`} className="animate-pulse">
                   <td className="px-6 py-4">
-                    <div className="h-5 w-20 bg-slate-200 rounded" />
+                    <div className="h-5 w-20 bg-slate-200 dark:bg-zinc-800 rounded" />
                   </td>
                   <td className="px-6 py-4">
-                    <div className="h-4 w-36 bg-slate-200 rounded mb-1.5" />
-                    <div className="h-3 w-48 bg-slate-100 rounded" />
+                    <div className="h-4 w-36 bg-slate-200 dark:bg-zinc-800 rounded mb-1.5" />
+                    <div className="h-3 w-48 bg-slate-100 dark:bg-zinc-800/60 rounded" />
                   </td>
                   <td className="px-6 py-4">
-                    <div className="h-4 w-24 bg-slate-100 rounded" />
+                    <div className="h-4 w-24 bg-slate-100 dark:bg-zinc-800/60 rounded" />
                   </td>
                   <td className="px-6 py-4">
-                    <div className="h-4 w-20 bg-slate-200 rounded" />
+                    <div className="h-4 w-20 bg-slate-200 dark:bg-zinc-800 rounded" />
                   </td>
                   <td className="px-6 py-4">
-                    <div className="h-5 w-16 bg-slate-200 rounded-full" />
+                    <div className="h-5 w-16 bg-slate-200 dark:bg-zinc-800 rounded-full" />
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <div className="h-8 w-8 bg-slate-100 rounded-xl ml-auto" />
+                    <div className="h-8 w-8 bg-slate-100 dark:bg-zinc-800/60 rounded-xl ml-auto" />
                   </td>
                 </tr>
               ))
@@ -266,17 +266,17 @@ export function ServiceTable({ initialServices }: ServiceTableProps = {}) {
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <div className="h-4 w-36 bg-slate-200 rounded mb-1" />
-                  <div className="h-3 w-16 bg-slate-100 rounded" />
+                  <div className="h-4 w-36 bg-slate-200 dark:bg-zinc-800 rounded mb-1" />
+                  <div className="h-3 w-16 bg-slate-100 dark:bg-zinc-800/60 rounded" />
                 </div>
-                <div className="h-5 w-16 bg-slate-200 rounded-full" />
+                <div className="h-5 w-16 bg-slate-200 dark:bg-zinc-800 rounded-full" />
               </div>
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100/80">
-                <div className="h-3.5 w-20 bg-slate-100 rounded" />
-                <div className="h-4 w-16 bg-slate-200 rounded ml-auto" />
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100/80 dark:border-zinc-800">
+                <div className="h-3.5 w-20 bg-slate-100 dark:bg-zinc-800/60 rounded" />
+                <div className="h-4 w-16 bg-slate-200 dark:bg-zinc-800 rounded ml-auto" />
               </div>
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-end">
-                <div className="h-8 w-24 bg-slate-100 rounded-xl" />
+              <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end">
+                <div className="h-8 w-24 bg-slate-100 dark:bg-zinc-800/60 rounded-xl" />
               </div>
             </div>
           ))

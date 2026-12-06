@@ -11,7 +11,7 @@ import {
   Tag,
   Shield,
 } from "lucide-react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import { DocumentType } from "@/types/document";
 import { EligibleVaultDocument } from "@/app/(dashboard)/requests/types";
 import {

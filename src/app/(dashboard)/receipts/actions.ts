@@ -36,6 +36,7 @@ export interface ReceiptHistorySummary {
   totalCount: number;
   totalAmount: number;
   whatsappSentCount: number;
+  whatsappFailedCount: number;
   whatsappPendingCount: number;
 }
 
@@ -59,7 +60,7 @@ async function getCallerMembership(supabase: Awaited<ReturnType<typeof createCli
 
 export async function getReceiptTransactionsAction(filters?: {
   search?: string;
-  whatsappFilter?: "all" | "sent" | "pending";
+  whatsappFilter?: "all" | "sent" | "failed" | "pending";
 }): Promise<{
   transactions: ReceiptTransactionRow[];
   summary: ReceiptHistorySummary;
@@ -72,7 +73,7 @@ export async function getReceiptTransactionsAction(filters?: {
   if (!auth) {
     return {
       transactions: [],
-      summary: { totalCount: 0, totalAmount: 0, whatsappSentCount: 0, whatsappPendingCount: 0 },
+      summary: { totalCount: 0, totalAmount: 0, whatsappSentCount: 0, whatsappFailedCount: 0, whatsappPendingCount: 0 },
       error: "Active business membership required",
     };
   }
@@ -89,7 +90,7 @@ export async function getReceiptTransactionsAction(filters?: {
   if (error) {
     return {
       transactions: [],
-      summary: { totalCount: 0, totalAmount: 0, whatsappSentCount: 0, whatsappPendingCount: 0 },
+      summary: { totalCount: 0, totalAmount: 0, whatsappSentCount: 0, whatsappFailedCount: 0, whatsappPendingCount: 0 },
       error: error.message,
     };
   }
@@ -100,14 +101,17 @@ export async function getReceiptTransactionsAction(filters?: {
     totalCount: allRows.length,
     totalAmount: allRows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0),
     whatsappSentCount: allRows.filter((r) => r.whatsapp_sent).length,
-    whatsappPendingCount: allRows.filter((r) => !r.whatsapp_sent).length,
+    whatsappFailedCount: allRows.filter((r) => !r.whatsapp_sent && !!r.whatsapp_error).length,
+    whatsappPendingCount: allRows.filter((r) => !r.whatsapp_sent && !r.whatsapp_error).length,
   };
 
   let filtered = allRows;
   if (filters?.whatsappFilter === "sent") {
     filtered = filtered.filter((r) => r.whatsapp_sent);
+  } else if (filters?.whatsappFilter === "failed") {
+    filtered = filtered.filter((r) => !r.whatsapp_sent && !!r.whatsapp_error);
   } else if (filters?.whatsappFilter === "pending") {
-    filtered = filtered.filter((r) => !r.whatsapp_sent);
+    filtered = filtered.filter((r) => !r.whatsapp_sent && !r.whatsapp_error);
   }
 
   if (filters?.search?.trim()) {

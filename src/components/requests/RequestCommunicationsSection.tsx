@@ -30,7 +30,7 @@ import {
 } from "@/lib/communications/communicationEngine";
 import { formatKolkataDateTime } from "@/lib/operations/dateUtils";
 import { ServiceRequestFollowupItem } from "@/lib/operations/operationsQueryLayer";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import { CustomerCommunicationItem } from "../customers/CustomerCommunicationsTimeline";
 
 interface RequestCommunicationsSectionProps {

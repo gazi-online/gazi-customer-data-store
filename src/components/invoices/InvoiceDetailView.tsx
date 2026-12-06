@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { 
-  ArrowLeft, 
-  Receipt, 
-  User, 
-  Calendar, 
-  CreditCard, 
+import {
+  ArrowLeft,
+  Receipt,
+  User,
+  Calendar,
+  CreditCard,
   AlertTriangle,
   Send,
   Ban,
   RotateCcw,
-  X,
   Check,
   Printer,
   ClipboardList,
@@ -21,7 +20,8 @@ import {
 import { RecordPaymentModal } from "@/components/payments/RecordPaymentModal";
 import { issueInvoice, cancelInvoice } from "@/app/(dashboard)/invoices/actions";
 import { voidPayment, refundPayment } from "@/app/(dashboard)/payments/actions";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
+import { Modal } from "@/components/ui/Modal";
 
 interface InvoiceDetailViewProps {
   invoice: any;
@@ -436,44 +436,41 @@ export function InvoiceDetailView({ invoice }: InvoiceDetailViewProps) {
       />
 
       {/* Confirmation Dialog Modal */}
-      {confirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center">
-                <AlertTriangle className="h-5 w-5 mr-2 text-amber-500" />
-                {confirmModal.title}
-              </h3>
-              <button
-                onClick={() => setConfirmModal(null)}
-                className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(confirmModal)}
+        onClose={() => {
+          if (!isActionPending) setConfirmModal(null);
+        }}
+        title={confirmModal?.title || ""}
+        size="sm"
+        closeOnBackdrop={false}
+        headerIcon={<AlertTriangle className="h-5 w-5 text-amber-500" />}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            {confirmModal?.description}
+          </p>
 
-            <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              {confirmModal.description}
-            </p>
-
-            <div className="flex items-center justify-end space-x-3 pt-2">
-              <button
-                onClick={() => setConfirmModal(null)}
-                className="px-4 py-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-lg text-sm font-semibold transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={executeConfirmedAction}
-                disabled={isActionPending}
-                className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold shadow-md transition-all"
-              >
-                {isActionPending ? "Processing..." : "Yes, Confirm Action"}
-              </button>
-            </div>
+          <div className="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setConfirmModal(null)}
+              disabled={isActionPending}
+              className="px-4 py-2 min-h-[44px] bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={executeConfirmedAction}
+              disabled={isActionPending}
+              className="px-5 py-2 min-h-[44px] bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold shadow-md transition-all disabled:opacity-50"
+            >
+              {isActionPending ? "Processing..." : "Yes, Confirm Action"}
+            </button>
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

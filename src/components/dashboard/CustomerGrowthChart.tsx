@@ -215,40 +215,40 @@ export function CustomerGrowthChart({
       </div>
 
       {/* Micro-stats strip */}
-      <div className="pt-4 sm:pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+      <div className="pt-4 sm:pt-5 border-t border-slate-100 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <UserPlus className="h-4 w-4" />
           </div>
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
               +{stats.avgDaily} / day
             </div>
-            <div className="text-[11px] text-slate-400">Avg Daily Registrations</div>
+            <div className="text-[11px] text-slate-400 dark:text-zinc-500">Avg Daily Registrations</div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
               +{stats.totalInPeriod} in window
             </div>
-            <div className="text-[11px] text-slate-400">Period Total Onboarding</div>
+            <div className="text-[11px] text-slate-400 dark:text-zinc-500">Period Total Onboarding</div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
             <Activity className="h-4 w-4" />
           </div>
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
               {stats.peak} peak / day
             </div>
-            <div className="text-[11px] text-slate-400">Highest Volume Single Day</div>
+            <div className="text-[11px] text-slate-400 dark:text-zinc-500">Highest Volume Single Day</div>
           </div>
         </div>
       </div>

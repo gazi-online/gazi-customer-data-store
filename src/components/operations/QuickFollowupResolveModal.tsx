@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, CheckCircle2, Clock, Calendar, AlertCircle, Loader2 } from "lucide-react";
+import React, { useState } from "react";
+import { CheckCircle2, Clock, Calendar, AlertCircle, Loader2 } from "lucide-react";
 import { completeFollowup, rescheduleFollowup } from "@/app/(dashboard)/requests/actions";
 import type { OperationAlert } from "@/lib/operations/operationsInboxQuery";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
+import { Modal } from "@/components/ui/Modal";
 
 interface QuickFollowupResolveModalProps {
   isOpen: boolean;
@@ -51,17 +52,6 @@ function QuickFollowupResolveDialog({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-
-  // Keyboard dismiss (Escape)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isSubmitting) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isSubmitting, onClose]);
 
   const followupId = alert.followupId;
   const requestId = alert.requestId || alert.customerServiceId;
@@ -145,61 +135,33 @@ function QuickFollowupResolveDialog({
   };
 
   const isComplete = mode === "complete";
-  const titleId = `modal-title-${alert.id}`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) onClose();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="w-full max-w-lg bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                isComplete
-                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                  : "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400"
-              }`}
-            >
-              {isComplete ? <CheckCircle2 className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
-            </div>
-            <div>
-              <h2
-                id={titleId}
-                className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight"
-              >
-                {isComplete ? "Complete Follow-up" : "Reschedule Follow-up"}
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-zinc-400">
-                {isComplete
-                  ? "Mark scheduled customer task resolved directly"
-                  : "Postpone or schedule next customer outreach"}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label="Close dialog"
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center disabled:opacity-50"
-          >
-            <X className="h-4 w-4" />
-          </button>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={isComplete ? "Complete Follow-up" : "Reschedule Follow-up"}
+      description={
+        isComplete
+          ? "Mark scheduled customer task resolved directly"
+          : "Postpone or schedule next customer outreach"
+      }
+      size="lg"
+      disableClose={isSubmitting}
+      icon={
+        <div
+          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+            isComplete
+              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
+              : "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400"
+          }`}
+        >
+          {isComplete ? <CheckCircle2 className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
         </div>
-
+      }
+    >
         {/* Modal Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {formError && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
               <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
@@ -263,7 +225,7 @@ function QuickFollowupResolveDialog({
                 htmlFor="reschedule-new-note"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300"
               >
-                Follow-up Task Note <span className="text-slate-400 font-normal">(Optional)</span>
+                Follow-up Task Note <span className="text-slate-400 dark:text-zinc-500 font-normal">(Optional)</span>
               </label>
               <textarea
                 id="reschedule-new-note"
@@ -284,7 +246,7 @@ function QuickFollowupResolveDialog({
               className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300"
             >
               {isComplete ? "Resolution Note" : "Reason for Rescheduling"}{" "}
-              <span className="text-slate-400 font-normal">(Optional)</span>
+              <span className="text-slate-400 dark:text-zinc-500 font-normal">(Optional)</span>
             </label>
             <textarea
               id="resolution-note-input"
@@ -326,7 +288,6 @@ function QuickFollowupResolveDialog({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

@@ -7,7 +7,7 @@ import { ExternalLink, CreditCard, Send, Loader2 } from "lucide-react";
 import { RequestDrawerInvoiceItem } from "@/app/(dashboard)/requests/types";
 import { RecordPaymentModal } from "@/components/payments/RecordPaymentModal";
 import { issueInvoice } from "@/app/(dashboard)/invoices/actions";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 interface RequestInvoiceRowActionsProps {
   requestId: string;

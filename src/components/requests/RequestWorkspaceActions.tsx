@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CustomerServiceStatus } from "@/types/service";
 import { RequestStatusTransitionModal } from "./RequestStatusTransitionModal";
 import { RefreshCw, Copy, Check } from "lucide-react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 interface RequestWorkspaceActionsProps {
   request: {

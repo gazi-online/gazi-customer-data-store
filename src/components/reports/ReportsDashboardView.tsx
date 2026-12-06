@@ -28,7 +28,7 @@ import {
   ServiceWorkloadSummary,
 } from "@/lib/reports/report-types";
 import { BarChart3, Clock, CreditCard, FileText, TrendingUp, Loader2, Wrench } from "lucide-react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 interface CustomerFilterItem {
   id: string;

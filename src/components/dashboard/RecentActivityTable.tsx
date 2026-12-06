@@ -18,28 +18,28 @@ interface RecentActivityTableProps {
 export function RecentActivityTable({ activities }: RecentActivityTableProps) {
   const getAvatarColor = (initials: string) => {
     const charCode = initials.charCodeAt(0) || 0;
-    if (charCode % 3 === 0) return "bg-indigo-50 text-indigo-700 ring-indigo-200";
-    if (charCode % 3 === 1) return "bg-blue-50 text-blue-700 ring-blue-200";
-    return "bg-purple-50 text-purple-700 ring-purple-200";
+    if (charCode % 3 === 0) return "bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-900/50";
+    if (charCode % 3 === 1) return "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-900/50";
+    return "bg-purple-50 text-purple-700 ring-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:ring-purple-900/50";
   };
 
   const getActivityIcon = (type: ActivityEvent["iconType"]) => {
     switch (type) {
       case "document":
-        return <FileText className="h-4 w-4 text-slate-400 shrink-0" />;
+        return <FileText className="h-4 w-4 text-slate-400 dark:text-zinc-500 shrink-0" />;
       case "customer":
-        return <User className="h-4 w-4 text-slate-400 shrink-0" />;
+        return <User className="h-4 w-4 text-slate-400 dark:text-zinc-500 shrink-0" />;
       case "service":
-        return <Briefcase className="h-4 w-4 text-slate-400 shrink-0" />;
+        return <Briefcase className="h-4 w-4 text-slate-400 dark:text-zinc-500 shrink-0" />;
       default:
-        return <FileText className="h-4 w-4 text-slate-400 shrink-0" />;
+        return <FileText className="h-4 w-4 text-slate-400 dark:text-zinc-500 shrink-0" />;
     }
   };
 
   const getStatusBadge = (status: ActivityEvent["status"], statusType: ActivityEvent["statusType"]) => {
     if (statusType === "success") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-900/40">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           {status}
         </span>
@@ -47,14 +47,14 @@ export function RecentActivityTable({ activities }: RecentActivityTableProps) {
     }
     if (statusType === "warning") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/40">
           <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
           {status}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/40">
         <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
         {status}
       </span>

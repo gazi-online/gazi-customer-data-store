@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { UserPlus, Search, ClipboardList, Receipt, CreditCard, Upload, Bell } from "lucide-react";
+import { UserPlus, Search, ClipboardList, Receipt, CreditCard, Upload, Bell, HelpCircle, ScanLine } from "lucide-react";
 import { tokens } from "@/lib/design-tokens";
 
 const SHORTCUTS = [
@@ -56,7 +56,24 @@ const SHORTCUTS = [
     iconColor: "text-amber-500 dark:text-amber-400",
     hoverBorder: "hover:border-amber-300 dark:hover:border-amber-700",
     ring: "focus:ring-amber-500",
-    colSpan: "col-span-2 sm:col-span-1",
+  },
+  {
+    href: "/enquiries",
+    label: "Enquiries",
+    ariaLabel: "Open customer enquiries and follow-ups",
+    icon: HelpCircle,
+    iconColor: "text-violet-600 dark:text-violet-400",
+    hoverBorder: "hover:border-violet-300 dark:hover:border-violet-700",
+    ring: "focus:ring-violet-500",
+  },
+  {
+    href: "/receipts",
+    label: "AEPS / UPI",
+    ariaLabel: "Open AEPS and UPI receipt analyzer",
+    icon: ScanLine,
+    iconColor: "text-sky-600 dark:text-sky-400",
+    hoverBorder: "hover:border-sky-300 dark:hover:border-sky-700",
+    ring: "focus:ring-sky-500",
   },
 ] as const;
 
@@ -70,7 +87,7 @@ export function QuickActions() {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <Link
           href="/customers/new"
           aria-label="Add new customer"

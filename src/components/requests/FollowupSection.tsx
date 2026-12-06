@@ -13,7 +13,7 @@ import {
   Loader2,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 import {
   scheduleFollowup,
   rescheduleFollowup,

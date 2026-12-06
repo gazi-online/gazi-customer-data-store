@@ -5,7 +5,7 @@ import { CustomerStatementData } from "@/lib/reports/report-types";
 import { getCustomerStatementData } from "@/app/(dashboard)/reports/actions";
 import { FileText, Download, User, Loader2, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { notify as toast } from "@/lib/toast";
 
 interface CustomerStatementTabProps {
   customersList: Array<{ id: string; first_name: string; middle_name?: string | null; last_name: string; customer_code?: string }>;
